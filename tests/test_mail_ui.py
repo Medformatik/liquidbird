@@ -176,7 +176,7 @@ win.document.getElementById("tabmail").switchToTab(0);
             transform, duration = self.wait_for(MAIL + """
 // matchMedia can update a frame before the document has restyled.
 if (!pane.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    parseFloat(style(doc.documentElement).animationDuration) >= 0.001) {
+    !style(doc.documentElement).getPropertyValue("--lb-reduced-transform")) {
   return null;
 }
 const button = doc.getElementById("folderPaneWriteMessage");
@@ -258,3 +258,173 @@ return icon ? [style(icon).maskImage, style(icon).backgroundColor] : null;
             self.execute(MAIL + """
 doc.querySelector('#folderTree [data-folder-type="inbox"] .container').click();
 """)
+
+    def test_wide_table_distinguishes_sort_and_keeps_hover_weight_stable(self) -> None:
+        self.execute(MAIL + """
+Services.prefs.setIntPref("mail.pane_config.dynamic", 0);
+Services.prefs.setIntPref("mail.threadpane.listview", 1);
+""")
+        sorted_weight, normal, hover, odd, even = self.wait_for(MAIL + """
+const sorted = tree.querySelector("th[aria-sort] button:first-child");
+const other = tree.querySelector("th:not([aria-sort]) #subjectColButton");
+const rows = Array.from(tree.querySelectorAll(".table-layout:not(.selected, :hover)"));
+const odd = rows.find(row => row.index % 2 == 1);
+const even = rows.find(row => row.index % 2 == 0);
+if (!sorted?.clientWidth || !other?.clientWidth || !odd || !even || tree.clientWidth < 760) {
+  return null;
+}
+for (const row of [odd, even]) {
+  row.getAnimations().forEach(animation => animation.finish());
+}
+const normal = Number(style(other).fontWeight);
+InspectorUtils.addPseudoClassLock(other, ":hover");
+try {
+  return [Number(style(sorted).fontWeight), normal, Number(style(other).fontWeight),
+    style(odd).backgroundColor, style(even).backgroundColor];
+} finally {
+  InspectorUtils.removePseudoClassLock(other, ":hover");
+}
+""")
+        self.assertGreater(sorted_weight, normal)
+        self.assertEqual(normal, hover)
+        self.assertNotEqual(odd, even)
+
+    def test_selected_table_icons_use_selection_foreground(self) -> None:
+        self.execute(MAIL + """
+Services.prefs.setIntPref("mail.pane_config.dynamic", 0);
+Services.prefs.setIntPref("mail.threadpane.listview", 1);
+tree.focus();
+""")
+        try:
+            ink, background, dot, attachment = self.wait_for(MAIL + """
+const row = tree.querySelector('.table-layout[data-properties~="unread"]:not([data-properties~="attach"])');
+const clip = tree.querySelector('.table-layout.selected[data-properties~="attach"] .attachmentcol-column img');
+if (!row || !clip || !tree.matches(":focus-within")) {
+  return null;
+}
+if (!row.classList.contains("selected")) {
+  tree.toggleSelectionAtIndex(row.index);
+  return null;
+}
+const dot = row.querySelector(".tree-button-unread img");
+for (const el of [row, dot, clip]) {
+  el.getAnimations().forEach(animation => animation.finish());
+}
+return [style(row).color, style(row).backgroundColor, style(dot).fill, style(clip).stroke];
+""")
+            self.assertNotEqual(background, dot)
+            self.assertEqual(ink, dot)
+            self.assertEqual(ink, attachment)
+        finally:
+            self.execute(MAIL + "tree.selectedIndex = 0;")
+
+    def test_larger_ui_text_fits_cards_and_today_pane(self) -> None:
+        self.execute(MAIL + "win.UIFontSize.size = 17;")
+        try:
+            result = self.wait_for(MAIL + """
+const card = tree.querySelector(".card-layout.selected");
+const roots = [win.document, doc, message].map(view => view?.documentElement);
+if (!card || roots.some(root => root?.style.fontSize != "17px")) {
+  return null;
+}
+return {
+  sizes: roots.map(root => style(root).fontSize),
+  sender: style(card.querySelector(".sender")).fontSize,
+  subject: parseFloat(style(card.querySelector(".subject")).fontSize),
+  height: bounds(card).height,
+  expected: parseFloat(card.style.height),
+  pickerEdge: bounds(win.document.getElementById("miniday-dropdown-button")).right,
+  paneEdge: bounds(win.document.getElementById("today-pane-panel")).right,
+};
+""")
+            self.assertLessEqual(result["pickerEdge"], result["paneEdge"])
+            self.assertEqual(["17px"] * 3, result["sizes"])
+            self.assertEqual("17px", result["sender"])
+            self.assertGreater(result["subject"], 13)
+            self.assertAlmostEqual(result["expected"], result["height"], delta=0.5)
+        finally:
+            self.execute(MAIL + 'Services.prefs.clearUserPref("mail.uifontsize");')
+
+    def test_folder_heading_and_selection_count_fit_together(self) -> None:
+        self.execute(MAIL + "win.UIFontSize.size = 17; tree.toggleSelectionAtIndex(1);")
+        try:
+            name_size, count_size, overflow, clipped = self.wait_for(MAIL + """
+const title = doc.getElementById("threadPaneFolderName");
+const count = doc.getElementById("threadPaneSelectedCount");
+if (doc.documentElement.style.fontSize != "17px" || !bounds(count).width || !count.textContent) {
+  return null;
+}
+const end = doc.querySelector("#threadPaneHeaderBar .list-header-bar-container-end");
+return [parseFloat(style(title).fontSize), parseFloat(style(count).fontSize),
+  bounds(count).right - bounds(end).left,
+  [title, count].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.id)];
+""")
+            self.assertGreater(name_size, count_size)
+            self.assertLessEqual(overflow, 0)
+            self.assertEqual([], clipped)
+        finally:
+            self.execute(MAIL + """
+Services.prefs.clearUserPref("mail.uifontsize");
+tree.selectedIndex = 0;
+""")
+
+    def test_selection_summary_wraps_long_text_and_keeps_actions_in_view(self) -> None:
+        self.execute(MAIL + "win.resizeTo(1080, 800); tree.toggleSelectionAtIndex(1);")
+        try:
+            result = self.wait_for(MAIL + """
+const summary = doc.getElementById("multiMessageBrowser").contentDocument;
+const subject = summary?.querySelector("#messageList button.subject");
+if (!subject?.clientWidth || summary.documentElement.clientWidth > 500) {
+  return null;
+}
+const content = summary.getElementById("content");
+const actions = summary.querySelectorAll("#header-view-toolbar > *");
+const original = subject.textContent;
+const item = subject.closest("li");
+const classes = item.className;
+try {
+  subject.textContent = "LongReference".repeat(12);
+  item.classList.add("starred", "unread");
+  const dot = summary.defaultView.getComputedStyle(item, "::before");
+  const star = summary.getElementById("starMessageButton");
+  const center = el => bounds(el).y + bounds(el).height / 2;
+  return {
+    markerGap: bounds(item).top + parseFloat(dot.top) - bounds(item.querySelector(".star")).bottom,
+    starOffset: center(star.querySelector("img")) - center(star),
+    overflow: content.scrollWidth - content.clientWidth,
+    clipped: Array.from(actions).filter(el => bounds(el).left < 0 ||
+      bounds(el).right > summary.documentElement.clientWidth).map(el => el.id),
+    star: bounds(star).width,
+  };
+} finally {
+  subject.textContent = original;
+  item.className = classes;
+}
+""")
+            self.assertGreaterEqual(result["markerGap"], 0)
+            self.assertLessEqual(result["overflow"], 1)
+            self.assertEqual([], result["clipped"])
+            self.assertGreaterEqual(result["star"], 26)
+            self.assertAlmostEqual(result["starOffset"], 0, delta=0.5)
+        finally:
+            self.execute(MAIL + "tree.selectedIndex = 0;")
+
+    def test_long_reader_subject_wraps_with_a_height_limit(self) -> None:
+        height, line, overflow = self.wait_for(MAIL + """
+const subject = message?.getElementById("expandedsubjectBox");
+if (!subject?.clientWidth || !subject.textContent.trim()) {
+  return null;
+}
+const value = subject.querySelector(".header-row-value");
+const old = value.textContent;
+try {
+  value.textContent = "Planning the spring launch 📬 ".repeat(18);
+  return [bounds(subject).height, parseFloat(style(subject).lineHeight),
+    subject.scrollWidth - subject.clientWidth];
+} finally {
+  value.textContent = old;
+}
+""")
+        self.assertGreater(height, line * 1.5)
+        self.assertLessEqual(height, line * 3 + 2)
+        self.assertLessEqual(overflow, 1)
