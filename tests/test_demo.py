@@ -91,6 +91,10 @@ class DemoProfileTest(unittest.TestCase):
                 self.assertNotIn(b"@gmail.", contents)
                 self.assertNotIn(b"@icloud.", contents)
 
+    def test_demo_shows_global_search(self) -> None:
+        prefs = (self.profile / "user.js").read_text(encoding="utf-8")
+        self.assertIn('user_pref("mailnews.database.global.indexer.enabled", true);', prefs)
+
     def test_theme_is_installed_from_working_tree(self) -> None:
         chrome = self.profile / "chrome"
         for name in (

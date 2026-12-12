@@ -607,7 +607,8 @@ def create_preferences(profile: Path, calendar: Path) -> None:
         # so demo launches never trigger an external release-notes page.
         "mailnews.start_page_override.mstone": "999999.0",
         "mailnews.start_page.override_url": "",
-        "mailnews.database.global.indexer.enabled": False,
+        # Thunderbird hides the global search field when local indexing is off.
+        "mailnews.database.global.indexer.enabled": True,
         "mail.biff.show_alert": False,
         "mail.biff.play_sound": False,
         "datareporting.healthreport.uploadEnabled": False,

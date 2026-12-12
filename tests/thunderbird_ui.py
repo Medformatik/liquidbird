@@ -42,9 +42,6 @@ class ThunderbirdTestCase(unittest.TestCase):
         cls.addClassCleanup(workspace.cleanup)
         cls.profile = Path(workspace.name) / "profile"
         demo.prepare(cls.profile, date(2026, 7, 28))
-        # The global search widget is absent when indexing is disabled.
-        with (cls.profile / "user.js").open("a", encoding="utf-8") as prefs:
-            prefs.write('user_pref("mailnews.database.global.indexer.enabled", true);\n')
         port = demo.reserve_loopback_port()
         cls.process = demo.start_automated_thunderbird(
             THUNDERBIRD, cls.profile, "mail", port
