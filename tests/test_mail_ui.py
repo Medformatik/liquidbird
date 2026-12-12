@@ -108,6 +108,82 @@ return [style(row).backgroundColor, style(card).backgroundColor];
         self.assertEqual("rgba(0, 0, 0, 0)", row)
         self.assertNotEqual(row, card)
 
+    def test_only_unread_cards_paint_a_dot_even_when_selected(self) -> None:
+        # Thunderbird 154 leaves the read indicator in the layout. Newer builds
+        # hide it, so also check the computed fill of the hidden element.
+        self.execute('Services.prefs.setBoolPref("mailnews.mark_message_read.auto", false);')
+        self.addCleanup(self.execute, 'Services.prefs.clearUserPref("mailnews.mark_message_read.auto");')
+        for state in ("read", "unread"):
+            with self.subTest(state=state):
+                result = self.wait_for(MAIL + """
+const row = tree.querySelector('.card-layout:not(.selected)[data-properties~="' + arguments[0] + '"]');
+const dot = row?.querySelector(".read-status");
+if (!dot) {
+  return null;
+}
+const resting = style(dot).backgroundColor;
+tree.selectedIndex = row.index;
+tree.focus();
+if (!row.classList.contains("selected") || !tree.matches(":focus-within")) {
+  return null;
+}
+const card = row.querySelector(".card-container");
+card.getAnimations().forEach(animation => animation.finish());
+return [resting, style(dot).backgroundColor, style(card).backgroundColor, bounds(dot).width];
+""", state)
+                resting, ink, background, width = result
+                if state == "read":
+                    self.assertEqual("rgba(0, 0, 0, 0)", resting)
+                    self.assertEqual("rgba(0, 0, 0, 0)", ink)
+                else:
+                    self.assertGreater(width, 0)
+                    self.assertNotEqual("rgba(0, 0, 0, 0)", resting)
+                    self.assertNotEqual("rgba(0, 0, 0, 0)", ink)
+                    self.assertNotEqual(background, ink)
+
+    def test_light_mode_resting_controls_and_cards_are_visible(self) -> None:
+        self.execute(MAIL + """
+Services.prefs.setIntPref("ui.systemUsesDarkTheme", 0);
+win.document.getElementById("addressBookButton").click();
+tabs.switchToTab(0);
+""")
+        try:
+            result = self.wait_for(MAIL + """
+const restingTab = win.document.querySelector(".tabmail-tab:not([selected]) .tab-background");
+const card = tree.querySelector(".card-layout:not(.selected, :hover) .card-container");
+if (!restingTab?.clientWidth || !card || !pane.matchMedia("(prefers-color-scheme: light)").matches) {
+  return null;
+}
+const buttons = ["threadPaneQuickFilterButton", "threadPaneDisplayButton"].map(id => doc.getElementById(id));
+return [style(card).borderTopColor, ...[restingTab, ...buttons].map(el => style(el).backgroundColor)];
+""")
+            self.assertNotIn("rgba(0, 0, 0, 0)", result)
+        finally:
+            self.execute('Services.prefs.clearUserPref("ui.systemUsesDarkTheme");')
+
+    def test_tasks_keep_rows_and_column_headings_inset_together(self) -> None:
+        self.execute(MAIL + 'win.document.getElementById("tasksButton").click();')
+        try:
+            left, right, offset, overflow = self.wait_for("""
+const doc = Services.wm.getMostRecentWindow("mail:3pane").document;
+const tree = doc.getElementById("calendar-task-tree");
+if (!tree?.clientWidth || tree.view?.rowCount != 3) {
+  return null;
+}
+const outer = tree.getBoundingClientRect();
+const rows = tree.querySelector("treechildren").getBoundingClientRect();
+const header = tree.querySelector("treecols");
+return [rows.left - outer.left, outer.right - rows.right,
+  rows.left - header.getBoundingClientRect().left, header.scrollWidth - header.clientWidth];
+""")
+            self.assertGreaterEqual(min(left, right), 4)
+            self.assertAlmostEqual(offset, 0, delta=1)
+            self.assertLessEqual(overflow, 1)
+        finally:
+            self.execute("""
+Services.wm.getMostRecentWindow("mail:3pane").document.getElementById("tabmail").switchToTab(0);
+""")
+
     def test_message_actions_fit_narrow_reader(self) -> None:
         self.execute(MAIL + "win.resizeTo(1080, 800);")
         result = self.wait_for(MAIL + """
@@ -150,20 +226,34 @@ return ["folderPaneWriteMessage", "folderPaneGetMessages"].map(id => {
 """)
         self.assertEqual([0, 0], widths)
 
-    def test_selected_tab_has_visible_close_button_after_switching(self) -> None:
+    def test_active_tab_keeps_its_fill_and_close_button_after_switching(self) -> None:
         self.execute(MAIL + 'win.document.getElementById("addressBookButton").click();')
         try:
-            opacity, width, height = self.wait_for("""
+            opacity, width, height, fill, hover, resting = self.wait_for("""
 const win = Services.wm.getMostRecentWindow("mail:3pane");
-const button = win.document.querySelector(".tabmail-tab[selected] .tab-close-button");
-if (!button?.clientWidth) {
+const tab = win.document.querySelector(".tabmail-tab[selected]");
+const button = tab?.querySelector(".tab-close-button");
+const other = win.document.querySelector(".tabmail-tab:not([selected]) .tab-background");
+if (!button?.clientWidth || !other) {
   return null;
 }
+const background = tab.querySelector(".tab-background");
+const fill = el => win.getComputedStyle(el).backgroundColor;
 button.getAnimations().forEach(animation => animation.finish());
-return [Number(win.getComputedStyle(button).opacity), button.clientWidth, button.clientHeight];
+const before = fill(background);
+InspectorUtils.addPseudoClassLock(tab, ":hover");
+try {
+  background.getAnimations().forEach(animation => animation.finish());
+  return [Number(win.getComputedStyle(button).opacity), button.clientWidth, button.clientHeight,
+          before, fill(background), fill(other)];
+} finally {
+  InspectorUtils.removePseudoClassLock(tab, ":hover");
+}
 """)
             self.assertGreater(opacity, 0)
             self.assertEqual(width, height)
+            self.assertNotEqual(resting, fill)
+            self.assertEqual(fill, hover)
         finally:
             self.execute("""
 const win = Services.wm.getMostRecentWindow("mail:3pane");
@@ -428,3 +518,22 @@ try {
         self.assertGreater(height, line * 1.5)
         self.assertLessEqual(height, line * 3 + 2)
         self.assertLessEqual(overflow, 1)
+
+
+class ComposeIntegrationTest(ThunderbirdTestCase):
+    surface = "compose"
+
+    def test_compose_controls_clear_the_native_titlebar(self) -> None:
+        top, bottom = self.wait_for("""
+const doc = Services.wm.getMostRecentWindow("msgcompose")?.document;
+const send = doc?.getElementById("button-send");
+if (doc?.readyState != "complete" || !send?.clientWidth || !doc.getElementById("titlebar").clientHeight) {
+  return null;
+}
+const button = send.getBoundingClientRect();
+const title = doc.getElementById("titlebar").getBoundingClientRect();
+const toolbar = doc.getElementById("composeToolbar2").getBoundingClientRect();
+return [button.top - title.bottom, toolbar.bottom - button.bottom];
+""")
+        self.assertGreaterEqual(top, 4)
+        self.assertAlmostEqual(top, bottom, delta=1)

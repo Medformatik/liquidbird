@@ -352,15 +352,18 @@ def reset_generated_directory(path: Path) -> None:
 def install_theme(profile: Path) -> None:
     chrome = profile / "chrome"
     chrome.mkdir()
+    # Release archives put the styles and icons together under chrome/.
+    source = ROOT if (ROOT / "liquidbird.css").is_file() else ROOT / "chrome"
     for name in (
         "liquidbird.css",
         "liquidbird-content.css",
-        "custom.css",
         "userChrome.css",
         "userContent.css",
     ):
-        shutil.copy2(ROOT / name, chrome / name)
-    shutil.copytree(ROOT / "Icons", chrome / "Icons")
+        shutil.copy2(source / name, chrome / name)
+    template = "custom.css" if source == ROOT else "custom.css.example"
+    shutil.copy2(source / template, chrome / "custom.css")
+    shutil.copytree(source / "Icons", chrome / "Icons")
 
 
 def render_message(spec: MessageSpec, message_index: int, base_date: date, recipient: str) -> bytes:
@@ -476,6 +479,9 @@ def create_address_book(profile: Path) -> None:
         database.close()
 
 
+TASKS = ("Check launch artwork", "Review the release notes", "Schedule the walkthrough")
+
+
 def format_ics_datetime(value: datetime) -> str:
     return value.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
@@ -517,6 +523,17 @@ def create_calendar(profile: Path, base_date: date) -> Path:
                 f"LOCATION:{location}",
                 "DESCRIPTION:Synthetic LiquidBird screenshot event.",
                 "END:VEVENT",
+            )
+        )
+    for index, title in enumerate(TASKS, start=1):
+        lines.extend(
+            (
+                "BEGIN:VTODO",
+                f"UID:task-{index}@calendar.example",
+                f"DTSTAMP:{format_ics_datetime(start)}",
+                f"SUMMARY:{title}",
+                "STATUS:NEEDS-ACTION",
+                "END:VTODO",
             )
         )
     lines.append("END:VCALENDAR")
@@ -713,6 +730,7 @@ def prepare(profile: Path, base_date: date) -> Path:
         },
         "contacts": len(CONTACTS),
         "calendarEvents": 6,
+        "tasks": len(TASKS),
         "systemContactsDisabled": True,
     }
     (profile / "DEMO.json").write_text(
@@ -721,7 +739,8 @@ def prepare(profile: Path, base_date: date) -> Path:
     print(f"Prepared synthetic offline profile: {profile}")
     print(
         f"Generated {sum(summary['mailboxes'].values())} messages, "
-        f"{summary['contacts']} contacts, and {summary['calendarEvents']} events."
+        f"{summary['contacts']} contacts, {summary['calendarEvents']} events, "
+        f"and {summary['tasks']} tasks."
     )
     return profile
 

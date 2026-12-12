@@ -21,8 +21,10 @@ CHROME_FILES = {
 }
 DOCUMENT_FILES = [
     "CHANGELOG.md",
+    "CONTRIBUTING.md",
     "LICENSE",
     "README.md",
+    "SUPPORT.md",
     "THIRD_PARTY_NOTICES.md",
     "VERSION",
     "docs/COMPATIBILITY.md",
@@ -30,6 +32,9 @@ DOCUMENT_FILES = [
     "docs/DESIGN.md",
     "docs/RELEASING.md",
     "docs/SCREENSHOTS.md",
+    "docs/screenshots/beta-163/narrow-reader.png",
+    "docs/screenshots/beta-163/quick-filter.png",
+    "docs/screenshots/beta-163/selection-summary.png",
     "docs/screenshots/liquidbird-mail-dark.png",
     "docs/screenshots/liquidbird-mail-light.png",
     "licenses/FLUENTBIRD.txt",

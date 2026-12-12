@@ -5,8 +5,18 @@ All notable changes to LiquidBird are documented in this file. LiquidBird follow
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-12
+
 ### Fixed
 
+- Read cards stay unmarked on Thunderbird 154, including when selected.
+  The selection follows the rounded card and leaves its margins clear.
+- Added subtle edges to light-mode cards and clearer resting states for
+  inactive tabs and message-list controls. Active tabs keep their highlight
+  after switching.
+- Added space below the compose title bar and inset rows and headings in
+  both task lists. Restored native column grips so the last column fits.
+- Restored Quick Filter icons in both narrow and wide layouts on Thunderbird 155.
 - Restored both search prompts, Quick Filter symbols and tab icons on
   Thunderbird Beta 163. Hidden folder toolbar actions stay hidden.
 - Matched card heights to Thunderbird's scrolling calculations, restored
@@ -21,7 +31,9 @@ All notable changes to LiquidBird are documented in this file. LiquidBird follow
   even with long subjects in a narrow pane.
 - Improved Address Book and settings contrast. Reduced motion now stops
   press animations and reduced transparency removes additional blur effects.
-- Updated the offline demo and rendered UI tests for Beta 163.
+- Added tasks to the offline demo and expanded rendered UI tests for Beta 163.
+- Fixed the demo in the extracted ZIP and included the support and
+  contribution guides linked from the README.
 
 ## 0.1.0 - 2026-07-25
 
