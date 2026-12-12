@@ -57,6 +57,15 @@ Mozilla source references:
 - User-defined tag colors remain recognizable, but are mixed toward the
   adaptive primary-label color so their glyphs retain contrast in either
   appearance.
+- A semibold folder name marks the current mailbox even after keyboard focus
+  moves to the message list, as in Apple's [AppKit sidebar guidance](https://developer.apple.com/videos/play/wwdc2026/289/?time=882).
+  Message and selection counts use smaller type and wrap below the name
+  when the pane gets crowded.
+- Following Apple's [table guidance](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables),
+  wide tables use subtle alternating rows to help the eye follow a subject
+  across to its date. The bands follow the message index as Thunderbird
+  recycles rows. Set `--lb-table-stripe: transparent` on `:root` in
+  `custom.css` to turn them off.
 - Increased contrast and reduced transparency produce more solid, strongly
   outlined surfaces.
 
@@ -89,7 +98,7 @@ References:
 | Compose | Glass toolbar, accent Send action, standard content editor, compact attachment chips, and status bar separation |
 | Contacts, Calendar, Tasks, Chat | Native sidebar/content split, consistent row selection, restrained event colors, and shared toolbar treatment |
 | Menus, popovers, dialogs | Native macOS material where Gecko supplies it; concise rounded menu rows, semantic destructive actions, elevated standard material elsewhere |
-| Typography | 13 px system-font baseline, 11 px minimum supporting labels, size-specific tracking, tabular dates and counts |
+| Typography | Thunderbird's interface font size with a 13 px default, 11 px minimum supporting labels, tabular dates and counts |
 | Accessibility | Dark Mode, inactive-window state, keyboard focus, system accent, increased contrast, reduced motion, reduced transparency, and forced-colors fallbacks |
 
 Thunderbird density remains user-controlled. LiquidBird maps compact, default,

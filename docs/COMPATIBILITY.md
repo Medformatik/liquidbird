@@ -17,12 +17,18 @@ Tested on 2026-12-12. The configurations above summarize the combinations
 exercised. They do not imply a full cross-product or a new release.
 
 - In classic layout with the compact table, checked global search, Quick
-  Filter, tag readability, tab icons and focus. In vertical layout, checked
-  two- and three-line card heights at all three densities and selection
-  styling. Also inspected the wide layout with a touch-density table.
+  Filter, tag readability, column headers, alternating rows, tab icons and
+  focus. Also inspected the wide layout with a touch-density table.
+- In vertical layout, compared rendered two- and three-line cards with
+  Thunderbird's calculated heights at all three densities and interface
+  sizes of 11, 13, 17, 20 and 24 px. Checked the unread dot and Today Pane
+  picker at each size.
 - Checked the reader in broad and narrow panes, recipient icons, split
   buttons, attachment controls and a standalone message. Below 661 CSS pixels
   the default message toolbar uses icons. Text-only mode keeps its labels.
+- Checked long reader subjects and multiple selection in the synthetic inbox,
+  including a narrow summary with an unbroken subject and an item marked
+  both unread and starred.
 - Reviewed synthetic compose, contacts, calendar, Today Pane, settings,
   account settings and add-ons. Tasks and chat were checked in empty states
   only. No sending or live account workflow was tested.

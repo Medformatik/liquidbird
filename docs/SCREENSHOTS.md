@@ -120,8 +120,9 @@ LIQUIDBIRD_UI_TESTS=1 python3 -m unittest discover -s tests -v
 ```
 
 These tests use the same local automation in temporary offline profiles. They
-check search prompts, filter icons, card heights, narrow reading panes, tabs,
-split buttons and accessibility preferences. They do not change the Mac's
+check search prompts, filter icons, card heights, table headers, larger type,
+long subjects, narrow reading panes, selection summaries, tabs, split buttons
+and accessibility preferences. They do not change the Mac's
 system appearance. Without the environment variable, the suite skips these
 window-based tests and runs the fixture checks.
 

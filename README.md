@@ -24,7 +24,8 @@ preference instead of baking one Mac configuration into the CSS.
 - macOS 27-style concentric corners, segmented toolbar groups, and restrained glass
 - Physical press feedback on interactive glass controls
 - Native focused/inactive selection states and semantic toggle treatment
-- System accent color, light/dark appearance, density choices, and accessibility adaptations
+- System accent color, light/dark appearance, Thunderbird font size and density choices
+- Wrapped subjects, compact conversation summaries, and subtle alternating rows in wide tables
 - Complete replacement glyph set from the freely redistributable Lucide set
 - Styling for mail folders, message lists and readers, search, quick filter,
   compose, contacts, calendar, tasks, chat, dialogs, settings, account settings,
