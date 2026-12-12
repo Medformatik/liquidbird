@@ -31,6 +31,7 @@ SPEC.loader.exec_module(demo)
 class ThunderbirdTestCase(unittest.TestCase):
     """Exercise LiquidBird against Thunderbird's generated XUL controls."""
 
+    surface = "mail"
     profile: Path
     process: subprocess.Popen[bytes]
     client: demo.MarionetteClient
@@ -44,7 +45,7 @@ class ThunderbirdTestCase(unittest.TestCase):
         demo.prepare(cls.profile, date(2026, 7, 28))
         port = demo.reserve_loopback_port()
         cls.process = demo.start_automated_thunderbird(
-            THUNDERBIRD, cls.profile, "mail", port
+            THUNDERBIRD, cls.profile, cls.surface, port
         )
         cls.addClassCleanup(demo.terminate_demo, cls.process)
         cls.client = demo.MarionetteClient(port, 40)
