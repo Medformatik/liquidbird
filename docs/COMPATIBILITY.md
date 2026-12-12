@@ -4,24 +4,48 @@ LiquidBird depends on Thunderbird's internal interface selectors. This matrix
 records configurations that have actually been exercised; it is not a promise
 that every future point release will remain compatible.
 
-## Verified configuration
+## Tested configurations
 
 | LiquidBird | Thunderbird | Operating system | Appearance | Density | Message list | Pane layout |
 | --- | --- | --- | --- | --- | --- | --- |
+| Development | Thunderbird Beta 163.0, build 20261208201549 | macOS 27.2.1 (26B131) | Light and dark | Compact, default, touch | Card and table | Vertical, classic, wide |
 | 0.1.0 | Thunderbird Beta 154.0, build 15426.7.21 | macOS 27 | Light and dark | Default | Card and table | Vertical and classic |
 
-The primary development layout uses default density, card view, and vertical
-view. Table view and classic layout were also exercised during development.
-CSS coverage exists for compact and touch density and wide layout, but those
-configurations remain best-effort because they have not completed a formal
-release check.
+## Beta 163 development checks
+
+Tested on 2026-12-12. The configurations above summarize the combinations
+exercised. They do not imply a full cross-product or a new release.
+
+- In classic layout with the compact table, checked global search, Quick
+  Filter, tag readability, column headers, alternating rows, tab icons and
+  focus. Also inspected the wide layout with a touch-density table.
+- In vertical layout, compared rendered two- and three-line cards with
+  Thunderbird's calculated heights at all three densities and interface
+  sizes of 11, 13, 17, 20 and 24 px. Checked the unread dot and Today Pane
+  picker at each size.
+- Checked the reader in broad and narrow panes, recipient icons, split
+  buttons, attachment controls and a standalone message. Below 661 CSS pixels
+  the default message toolbar uses icons. Text-only mode keeps its labels.
+- Checked long reader subjects and multiple selection in the synthetic inbox,
+  including a narrow summary with an unbroken subject and an item marked
+  both unread and starred.
+- Reviewed synthetic compose, contacts, calendar, Today Pane, settings,
+  account settings and add-ons. Tasks and chat were checked in empty states
+  only. No sending or live account workflow was tested.
+- Exercised keyboard focus on mail controls and emulated reduced motion and
+  reduced transparency in disposable Thunderbird profiles. A full keyboard
+  audit, macOS accessibility switches, increased contrast and forced colors
+  remain unverified for this build.
+
+The [screenshot workflow](SCREENSHOTS.md) explains how to reproduce the
+offline UI tests. The README shows the development version on Beta 163.
 
 ## Unverified configurations
 
 | Configuration | Support level | Notes |
 | --- | --- | --- |
 | Thunderbird 140–153 | Best effort | Earlier internal selectors may differ; no release matrix is recorded yet. |
-| Thunderbird newer than 154 Beta | Best effort | Future internal-selector changes cannot be predicted. |
+| Thunderbird 155–162 and builds newer than 163 Beta | Best effort | Internal selectors can differ between builds. |
 | Linux | Best effort | CSS color/material fallbacks exist; native AppKit materials do not. |
 | Windows | Best effort | CSS color/material fallbacks exist; native AppKit materials do not. |
 
@@ -33,7 +57,7 @@ macOS 27. “Verified” means the behavior was exercised in the stated build;
 
 | Area | Status | Evidence and scope |
 | --- | --- | --- |
-| Light and dark appearances | Verified | Synthetic mail captures are tracked in `docs/screenshots/`; affected secondary surfaces were also reviewed during development. |
+| Light and dark appearances | Verified | The 0.1.0 tag contains the original synthetic mail captures. Affected secondary surfaces were also reviewed during development. |
 | Active and inactive windows | Verified | Both active development use and inactive captured-window states were reviewed. |
 | Default density | Verified | Used throughout the release review. |
 | Compact and touch density | Unverified | Targeted CSS exists; no completed 0.1.0 manual pass. |

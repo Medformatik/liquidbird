@@ -5,9 +5,23 @@ All notable changes to LiquidBird are documented in this file. LiquidBird follow
 
 ## Unreleased
 
-### Changed
+### Fixed
 
-- Nothing yet.
+- Restored both search prompts, Quick Filter symbols and tab icons on
+  Thunderbird Beta 163. Hidden folder toolbar actions stay hidden.
+- Matched card heights to Thunderbird's scrolling calculations, restored
+  missing message actions and improved selected and tagged row contrast.
+- Kept reader actions reachable in narrow panes and distinguished saved
+  contacts from new addresses.
+- Restored Thunderbird's interface font size and larger subject settings.
+  Long subjects, selection counts and the Today Pane date now wrap.
+- Separated the active folder from the focused selection and added subtle
+  alternating rows and a clearer sort heading to wide message tables.
+- Kept actions, unread markers and stars visible in conversation summaries,
+  even with long subjects in a narrow pane.
+- Improved Address Book and settings contrast. Reduced motion now stops
+  press animations and reduced transparency removes additional blur effects.
+- Updated the offline demo and rendered UI tests for Beta 163.
 
 ## 0.1.0 - 2026-07-25
 

@@ -607,7 +607,8 @@ def create_preferences(profile: Path, calendar: Path) -> None:
         # so demo launches never trigger an external release-notes page.
         "mailnews.start_page_override.mstone": "999999.0",
         "mailnews.start_page.override_url": "",
-        "mailnews.database.global.indexer.enabled": False,
+        # Thunderbird hides the global search field when local indexing is off.
+        "mailnews.database.global.indexer.enabled": True,
         "mail.biff.show_alert": False,
         "mail.biff.play_sound": False,
         "datareporting.healthreport.uploadEnabled": False,
@@ -790,6 +791,28 @@ def reserve_loopback_port() -> int:
                 continue
             return port
     raise RuntimeError("No free loopback port is available for Marionette")
+
+
+def start_automated_thunderbird(
+    executable: Path, profile: Path, surface: str, port: int
+) -> subprocess.Popen[bytes]:
+    """Enable privileged automation only in the isolated test process."""
+    if not (profile / PROFILE_MARKER).is_file():
+        raise SystemExit(f"Refusing to automate an unmarked profile: {profile}")
+    # Beta 163 requires the environment opt-in in addition to the switch
+    # used by earlier builds. The preferences map takes fully qualified keys.
+    environment = dict(os.environ)
+    environment["MOZ_MARIONETTE"] = "1"
+    environment["MOZ_REMOTE_ALLOW_SYSTEM_ACCESS"] = "1"
+    environment["MOZ_MARIONETTE_PREF_STATE_ACROSS_RESTARTS"] = json.dumps(
+        {"marionette.port": port}
+    )
+    return subprocess.Popen(
+        thunderbird_command(executable, profile, surface, marionette=True),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        env=environment,
+    )
 
 
 class MarionetteClient:
@@ -1041,24 +1064,7 @@ def capture_surface(
     keep_open: bool,
 ) -> None:
     marionette_port = reserve_loopback_port()
-    command = thunderbird_command(
-        executable,
-        profile,
-        surface,
-        marionette=marionette_port is not None,
-    )
-    process_environment = dict(os.environ)
-    if marionette_port is not None:
-        process_environment["MOZ_MARIONETTE"] = "1"
-        process_environment["MOZ_MARIONETTE_PREF_STATE_ACROSS_RESTARTS"] = (
-            json.dumps({"port": marionette_port})
-        )
-    process = subprocess.Popen(
-        command,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        env=process_environment,
-    )
+    process = start_automated_thunderbird(executable, profile, surface, marionette_port)
     leave_open = False
     try:
         window_id = wait_for_window_id(process.pid)

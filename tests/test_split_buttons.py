@@ -2,81 +2,12 @@
 
 from __future__ import annotations
 
-import importlib.util
-import json
-import os
-import shutil
-import subprocess
-import sys
-import time
 import unittest
-from datetime import date
-from pathlib import Path
+
+from thunderbird_ui import ThunderbirdTestCase
 
 
-ROOT = Path(__file__).resolve().parents[1]
-THUNDERBIRD = Path("/Applications/Thunderbird Beta.app/Contents/MacOS/thunderbird")
-SPEC = importlib.util.spec_from_file_location("liquidbird_demo", ROOT / "scripts/demo.py")
-assert SPEC and SPEC.loader
-demo = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = demo
-SPEC.loader.exec_module(demo)
-
-
-@unittest.skipUnless(
-    os.environ.get("LIQUIDBIRD_UI_TESTS") == "1"
-    and sys.platform == "darwin"
-    and THUNDERBIRD.is_file(),
-    "set LIQUIDBIRD_UI_TESTS=1 on macOS with Thunderbird Beta installed",
-)
-class SplitButtonIntegrationTest(unittest.TestCase):
-    """Exercise LiquidBird against Thunderbird's generated XUL controls."""
-
-    profile = ROOT / ".demo" / "split-button-test-profile"
-    process: subprocess.Popen[bytes]
-    client: demo.MarionetteClient
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        demo.prepare(cls.profile, date(2026, 7, 28))
-        port = demo.reserve_loopback_port()
-        environment = dict(os.environ)
-        environment["MOZ_MARIONETTE"] = "1"
-        environment["MOZ_MARIONETTE_PREF_STATE_ACROSS_RESTARTS"] = json.dumps(
-            {"port": port}
-        )
-        cls.process = subprocess.Popen(
-            demo.thunderbird_command(
-                THUNDERBIRD,
-                cls.profile,
-                "mail",
-                marionette=True,
-            ),
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            env=environment,
-        )
-        try:
-            cls.client = demo.MarionetteClient(port, 40)
-            cls.client.command(
-                "WebDriver:NewSession",
-                {"capabilities": {"alwaysMatch": {"acceptInsecureCerts": True}}},
-            )
-            cls.client.command("Marionette:SetContext", {"value": "chrome"})
-        except Exception:
-            demo.terminate_demo(cls.process)
-            raise
-
-    @classmethod
-    def tearDownClass(cls) -> None:
-        if hasattr(cls, "client"):
-            cls.client.close()
-        if hasattr(cls, "process"):
-            demo.terminate_demo(cls.process)
-        marker = cls.profile / demo.PROFILE_MARKER
-        if marker.is_file():
-            shutil.rmtree(cls.profile)
-
+class SplitButtonIntegrationTest(ThunderbirdTestCase):
     def split_button_styles(self, button_id: str) -> dict[str, object]:
         script = r"""
 const [buttonId] = arguments;
@@ -129,22 +60,7 @@ return {
   hoverMainBackground,
 };
 """
-        deadline = time.monotonic() + 30
-        while True:
-            styles = self.client.command(
-                "WebDriver:ExecuteScript",
-                {
-                    "script": script,
-                    "args": [button_id],
-                    "sandbox": "system",
-                    "newSandbox": True,
-                },
-            )
-            if isinstance(styles, dict):
-                return styles
-            if time.monotonic() >= deadline:
-                self.fail(f"Thunderbird did not render split button {button_id}")
-            time.sleep(0.25)
+        return self.wait_for(script, button_id)
 
     def test_invitation_action_and_arrow_share_one_capsule(self) -> None:
         styles = self.split_button_styles("imipAcceptButton")

@@ -13,12 +13,13 @@ been verified on every Thunderbird version. See
 | Unified toolbar | Leading and trailing action groups, toolbar customization, global search, toggle states |
 | Spaces toolbar | Mail, contacts, calendar, tasks, chat, and settings states/glyphs |
 | Folder pane | Accounts, all standard folders, tags, custom folders, unread badges, selection |
-| Message list | Card view, table view, grouped rows, unread state, hover/focus selection |
-| Reading pane | Subject, sender/recipients, avatars, notifications, all header actions |
+| Message list | Cards, sortable table headers, alternating wide rows, grouped rows, unread state, selection and counts |
+| Reading pane | Multiline subject, sender/recipients, avatars, notifications, header actions |
+| Conversation and selection summary | Grouped actions, wrapping subjects and tags, unread and star indicators |
 | Search and quick filter | Global search, quick-filter field, filter and display controls |
 | Compose | Toolbar, addressing fields, attachments, editor container, status area |
 | Contacts | Books, lists, contact cards, details pane, selection states |
-| Calendar and tasks | Sidebar/content surfaces, events, task rows, today pane |
+| Calendar and tasks | Sidebar/content surfaces, events, task rows, Today Pane date controls and agenda |
 | Chat | Conversation list, content deck, selected and hover states |
 | Settings and accounts | Shared semantic tokens plus `userContent.css` internal-page styling |
 | Add-ons | Internal page, cards, controls, search, navigation |
