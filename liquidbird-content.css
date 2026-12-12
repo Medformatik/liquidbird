@@ -17,6 +17,8 @@
 
     --lb-accent: AccentColor;
     --lb-accent-text: AccentColorText;
+    /* Small labels on a tinted selection need more contrast than the raw accent. */
+    --lb-accent-label: color-mix(in srgb, var(--lb-accent) 48%, CanvasText);
     --lb-label: CanvasText;
     --lb-secondary-label: color-mix(in srgb, CanvasText 72%, transparent);
     --lb-tertiary-label: color-mix(in srgb, CanvasText 54%, transparent);
@@ -35,6 +37,8 @@
     --lb-selection: color-mix(in srgb, AccentColor 20%, transparent);
     --lb-selection-inactive: color-mix(in srgb, CanvasText 12%, transparent);
     --lb-focus-ring: color-mix(in srgb, AccentColor 72%, transparent);
+    --lb-control-transition: var(--lb-reduced-transition,
+      background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 90ms ease-out);
     --lb-radius-window: 18px;
     --lb-radius-surface: 14px;
     --lb-radius-rectangle: 10px;
@@ -89,7 +93,7 @@
     min-height: 28px !important;
     border-color: var(--lb-control-border) !important;
     border-radius: var(--lb-radius-rectangle) !important;
-    transition: background-color 140ms ease, transform 90ms ease-out !important;
+    transition: var(--lb-reduced-transition, background-color 140ms ease, transform 90ms ease-out) !important;
   }
 
   :is(.primary, .button-primary, button[type="submit"], dialog button) {
@@ -97,7 +101,7 @@
   }
 
   :is(button, .button):not(.button-reset):active {
-    transform: scale(0.97) !important;
+    transform: var(--lb-reduced-transform, scale(0.97)) !important;
   }
 
   :is(button, .button, input, textarea, select, menulist):focus-visible {
@@ -135,7 +139,7 @@
   .navigation > button[aria-current="page"],
   .sidebar-item.selected {
     background: var(--lb-selection-inactive) !important;
-    color: var(--lb-accent) !important;
+    color: var(--lb-accent-label) !important;
   }
 
   :is(#categories, .navigation, .sidebar):focus-within :is(
@@ -197,7 +201,7 @@
     --page-nav-button-text-color: var(--lb-label) !important;
     --page-nav-button-text-color-hover: var(--lb-label) !important;
     --page-nav-button-text-color-active: var(--lb-label) !important;
-    --page-nav-button-text-color-selected: var(--lb-accent) !important;
+    --page-nav-button-text-color-selected: var(--lb-accent-label) !important;
     --page-nav-hr-background-color: transparent !important;
   }
 
@@ -209,7 +213,7 @@
     --page-nav-button-text-color: var(--lb-label) !important;
     --page-nav-button-text-color-hover: var(--lb-label) !important;
     --page-nav-button-text-color-active: var(--lb-label) !important;
-    --page-nav-button-text-color-selected: var(--lb-accent) !important;
+    --page-nav-button-text-color-selected: var(--lb-accent-label) !important;
     --page-nav-button-height: 38px !important;
     --page-nav-button-font-size: 13px !important;
     --page-nav-button-font-weight: 500 !important;
@@ -334,7 +338,7 @@
     border-radius: var(--lb-radius-surface) !important;
     background: var(--lb-surface) !important;
     box-shadow: inset 0 1px var(--lb-control-highlight), 0 2px 7px rgb(0 0 0 / 0.08) !important;
-    transition: box-shadow 160ms ease, border-color 160ms ease, opacity 150ms !important;
+    transition: var(--lb-reduced-transition, box-shadow 160ms ease, border-color 160ms ease, opacity 150ms) !important;
   }
 
   addon-card:not([expanded]) > .addon.card:hover,
@@ -388,7 +392,7 @@
   button[role="tab"][selected]:hover {
     border: 0 !important;
     background: color-mix(in srgb, var(--lb-accent) 14%, var(--lb-control-fill)) !important;
-    color: var(--lb-accent) !important;
+    color: var(--lb-accent-label) !important;
     font-weight: 500 !important;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lb-accent) 10%, transparent) !important;
   }
@@ -420,7 +424,7 @@
     font: inherit !important;
     font-weight: 500 !important;
     box-shadow: var(--lb-control-shadow) !important;
-    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 90ms ease-out !important;
+    transition: var(--lb-control-transition) !important;
   }
 
   button.disco-cta-button:hover {
@@ -431,7 +435,7 @@
 
   button.disco-cta-button:active {
     background: var(--lb-control-fill-active) !important;
-    transform: scale(0.97) !important;
+    transform: var(--lb-reduced-transform, scale(0.97)) !important;
   }
 
   button.disco-cta-button[action="install-addon"] {
@@ -593,7 +597,7 @@
 
   #booksPaneCreateContact:active {
     filter: brightness(0.94) !important;
-    transform: scale(0.97) !important;
+    transform: var(--lb-reduced-transform, scale(0.97)) !important;
   }
 
   #books {
@@ -634,7 +638,7 @@
   #books:focus-within :is(.bookRow, .listRow).selected.current > :is(.bookRow-container, .listRow-container) {
     border: 0 !important;
     background: color-mix(in srgb, var(--lb-accent) 14%, var(--lb-control-fill)) !important;
-    color: var(--lb-accent) !important;
+    color: var(--lb-accent-label) !important;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lb-accent) 10%, transparent) !important;
   }
 
@@ -768,7 +772,7 @@
   }
 
   tr[is="ab-card-row"].selected .name {
-    color: var(--lb-accent) !important;
+    color: var(--lb-accent-label) !important;
   }
 
   tr[is="ab-card-row"]:not(.selected) .ab-card-second-line {
@@ -791,6 +795,12 @@
     border: 0 !important;
     background: var(--lb-control-fill-active) !important;
     box-shadow: inset 0 0 0 1px var(--lb-control-border) !important;
+  }
+
+  /* Tint only the bundled silhouette. Never recolor a contact's photo. */
+  .contact-photo[src^="chrome://messenger/skin/"][src$="/user.svg"] {
+    -moz-context-properties: stroke !important;
+    stroke: var(--lb-secondary-label) !important;
   }
 
   .contact-heading-name {
@@ -836,7 +846,7 @@
     font: inherit !important;
     font-weight: 500 !important;
     box-shadow: var(--lb-control-shadow) !important;
-    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 90ms ease-out !important;
+    transition: var(--lb-control-transition) !important;
   }
 
   #detailsActions button:hover {
@@ -847,7 +857,7 @@
 
   #detailsActions button:active {
     background-color: var(--lb-control-fill-active) !important;
-    transform: scale(0.97) !important;
+    transform: var(--lb-reduced-transform, scale(0.97)) !important;
   }
 
   #editButton {
@@ -865,7 +875,7 @@
 
   .entry-value a,
   #detailsPane a {
-    color: var(--lb-accent) !important;
+    color: var(--lb-accent-label) !important;
   }
 
   #editContactForm .addr-book-edit-fieldset {
@@ -956,7 +966,7 @@
     border-radius: var(--lb-radius-rectangle) !important;
     background: transparent !important;
     color: var(--lb-label) !important;
-    transition: background-color 140ms ease, color 140ms ease !important;
+    transition: var(--lb-reduced-transition, background-color 140ms ease, color 140ms ease) !important;
   }
 
   #categories .category:hover {
@@ -965,13 +975,13 @@
 
   #categories .category[selected] {
     background: color-mix(in srgb, var(--lb-accent) 14%, var(--lb-control-fill)) !important;
-    color: var(--lb-accent) !important;
+    color: var(--lb-accent-label) !important;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lb-accent) 10%, transparent) !important;
   }
 
   #pref-category-box:focus-within #categories .category[selected] {
     background: color-mix(in srgb, var(--lb-accent) 18%, var(--lb-control-fill)) !important;
-    color: var(--lb-accent) !important;
+    color: var(--lb-accent-label) !important;
   }
 
   #categories .category-icon {
@@ -1054,11 +1064,7 @@
     font: inherit !important;
     text-shadow: none !important;
     box-shadow: var(--lb-control-shadow) !important;
-    transition:
-      background-color 140ms ease,
-      border-color 140ms ease,
-      box-shadow 140ms ease,
-      transform 90ms ease-out !important;
+    transition: var(--lb-control-transition) !important;
   }
 
   #paneDeck :is(button, .button):not(
@@ -1086,7 +1092,7 @@
   ):active {
     background: var(--lb-control-fill-active) !important;
     box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.1) !important;
-    transform: scale(0.97) !important;
+    transform: var(--lb-reduced-transform, scale(0.97)) !important;
   }
 
   #paneDeck :is(.button-primary, button[type="submit"], button[default]):not([disabled]) {
@@ -1119,7 +1125,7 @@
     color: var(--lb-label) !important;
     font: inherit !important;
     box-shadow: var(--lb-control-shadow) !important;
-    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease !important;
+    transition: var(--lb-reduced-transition, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease) !important;
   }
 
   #paneDeck menulist:not([popuponly]):hover {
@@ -1209,7 +1215,7 @@
     color: var(--lb-label) !important;
     font: inherit !important;
     box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.05), 0 1px var(--lb-control-highlight) !important;
-    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease !important;
+    transition: var(--lb-reduced-transition, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease) !important;
   }
 
   #paneDeck textarea {
@@ -1343,7 +1349,7 @@
 
   #accountTreeCreateAccount:active {
     filter: brightness(0.94) !important;
-    transform: scale(0.97) !important;
+    transform: var(--lb-reduced-transform, scale(0.97)) !important;
   }
 
   #accounttree {
@@ -1371,7 +1377,7 @@
   #accounttree:focus-within li.selected.current > .container {
     border: 0 !important;
     background: color-mix(in srgb, var(--lb-accent) 15%, var(--lb-control-fill)) !important;
-    color: var(--lb-accent) !important;
+    color: var(--lb-accent-label) !important;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lb-accent) 10%, transparent) !important;
   }
 
@@ -1481,11 +1487,7 @@
     font: inherit !important;
     text-shadow: none !important;
     box-shadow: var(--lb-control-shadow) !important;
-    transition:
-      background-color 140ms ease,
-      border-color 140ms ease,
-      box-shadow 140ms ease,
-      transform 90ms ease-out !important;
+    transition: var(--lb-control-transition) !important;
   }
 
   :is(#containerBox, #accountTreeBox) :is(button, .button):not(.dialogClose, .close-icon):hover {
@@ -1497,7 +1499,7 @@
   :is(#containerBox, #accountTreeBox) :is(button, .button):not(.dialogClose, .close-icon):active {
     background-color: var(--lb-control-fill-active) !important;
     box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.1) !important;
-    transform: scale(0.97) !important;
+    transform: var(--lb-reduced-transform, scale(0.97)) !important;
   }
 
   #accountTreeCreateAccount,
@@ -1704,16 +1706,20 @@
                  url-prefix("chrome://messenger/content/am-"),
                  url-prefix("about:addons"),
                  url-prefix("about:addressbook"),
-                 url-prefix("about:calendar") {
+                 url-prefix("about:calendar"),
+                 url-prefix("chrome://messenger/content/preferences"),
+                 url-prefix("chrome://messenger/content/about-support") {
+    :root {
+      /* Resolve these at the control itself, regardless of selector specificity. */
+      --lb-reduced-transform: none;
+      --lb-reduced-transition: none;
+    }
+
     *,
     *::before,
     *::after {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
-    }
-
-    :is(button, .button):active {
-      transform: none !important;
     }
   }
 }
@@ -1725,10 +1731,24 @@
                  url-prefix("chrome://messenger/content/am-"),
                  url-prefix("about:addons"),
                  url-prefix("about:addressbook"),
-                 url-prefix("about:calendar") {
+                 url-prefix("about:calendar"),
+                 url-prefix("chrome://messenger/content/preferences"),
+                 url-prefix("chrome://messenger/content/about-support") {
     :root {
+      --lb-sidebar: light-dark(rgb(235 235 237), rgb(40 40 42));
       --lb-surface: var(--lb-content-elevated);
       --lb-control-fill: light-dark(rgb(238 238 240), rgb(58 58 60));
+    }
+
+    #sidebar,
+    addon-page-header .sticky-container,
+    panel-list,
+    #booksPane,
+    #cardsPaneHeader,
+    #pref-category-box,
+    #accountTreeBox,
+    #accountAddPopup::part(content) {
+      backdrop-filter: none !important;
     }
   }
 }
@@ -1740,8 +1760,11 @@
                  url-prefix("chrome://messenger/content/am-"),
                  url-prefix("about:addons"),
                  url-prefix("about:addressbook"),
-                 url-prefix("about:calendar") {
+                 url-prefix("about:calendar"),
+                 url-prefix("chrome://messenger/content/preferences"),
+                 url-prefix("chrome://messenger/content/about-support") {
     :root {
+      --lb-accent-label: CanvasText;
       --lb-secondary-label: color-mix(in srgb, CanvasText 86%, transparent);
       --lb-tertiary-label: color-mix(in srgb, CanvasText 72%, transparent);
       --lb-separator: color-mix(in srgb, CanvasText 46%, transparent);
@@ -1758,10 +1781,13 @@
                  url-prefix("chrome://messenger/content/am-"),
                  url-prefix("about:addons"),
                  url-prefix("about:addressbook"),
-                 url-prefix("about:calendar") {
+                 url-prefix("about:calendar"),
+                 url-prefix("chrome://messenger/content/preferences"),
+                 url-prefix("chrome://messenger/content/about-support") {
     :root {
       --lb-accent: Highlight;
       --lb-accent-text: HighlightText;
+      --lb-accent-label: CanvasText;
       --lb-label: CanvasText;
       --lb-secondary-label: CanvasText;
       --lb-tertiary-label: CanvasText;
