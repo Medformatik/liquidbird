@@ -7,12 +7,16 @@
                url-prefix("about:addons"),
                url-prefix("about:addressbook"),
                url-prefix("about:calendar"),
+               url("chrome://messenger/content/multimessageview.xhtml"),
                url-prefix("chrome://messenger/content/preferences"),
                url-prefix("chrome://messenger/content/about-support") {
   :root {
     color-scheme: light dark !important;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
-    font-size: 13px !important;
+    /* Thunderbird writes the user's UI size directly on the document root. */
+    &:not([style*="font-size:"]) {
+      font-size: 13px !important;
+    }
     line-height: 1.4 !important;
 
     --lb-accent: AccentColor;
@@ -215,7 +219,7 @@
     --page-nav-button-text-color-active: var(--lb-label) !important;
     --page-nav-button-text-color-selected: var(--lb-accent-label) !important;
     --page-nav-button-height: 38px !important;
-    --page-nav-button-font-size: 13px !important;
+    --page-nav-button-font-size: 1rem !important;
     --page-nav-button-font-weight: 500 !important;
     --page-nav-button-icon-size: 20px !important;
     --page-nav-button-gap: 10px !important;
@@ -251,7 +255,7 @@
 
   addon-page-header .header-name {
     margin-block: 0 !important;
-    font-size: 21px !important;
+    font-size: 1.62rem !important;
     font-weight: 700 !important;
     letter-spacing: -0.022em !important;
   }
@@ -289,7 +293,7 @@
     --button-border: 1px solid var(--lb-control-border) !important;
     --button-border-radius: var(--lb-radius-pill) !important;
     --button-padding: 4px 13px !important;
-    --button-font-size: 13px !important;
+    --button-font-size: 1rem !important;
     --button-font-weight: 500 !important;
     --button-background-color: var(--lb-control-fill) !important;
     --button-background-color-hover: var(--lb-control-fill-hover) !important;
@@ -692,7 +696,7 @@
   #searchInput {
     appearance: none !important;
     box-sizing: border-box !important;
-    block-size: 32px !important;
+    block-size: calc(1.2rem + 16px) !important;
     margin: 0 !important;
     border: 0 !important;
     border-radius: var(--lb-radius-pill) !important;
@@ -702,7 +706,7 @@
     --button-border-color: transparent !important;
     --button-background-color: transparent !important;
     --button-border-radius: 50% !important;
-    /* 1.2em text line + 2 × 8px resolves to the 32px host height. */
+    /* Match the search component’s line height and padding at every UI size. */
     --search-padding: 8px !important;
     --search-buttons-padding: 34px !important;
     --search-bar-background: var(--lb-control-fill) !important;
@@ -805,7 +809,7 @@
 
   .contact-heading-name {
     color: var(--lb-label) !important;
-    font-size: 22px !important;
+    font-size: 1.69rem !important;
     font-weight: 700 !important;
     letter-spacing: -0.022em !important;
   }
@@ -831,7 +835,7 @@
 
   #detailsBody h2 {
     color: var(--lb-label) !important;
-    font-size: 13px !important;
+    font-size: 1rem !important;
     font-weight: 600 !important;
     letter-spacing: -0.005em !important;
   }
@@ -1429,7 +1433,7 @@
   .dialogheader-title {
     margin: 0 !important;
     color: var(--lb-label) !important;
-    font-size: 20px !important;
+    font-size: 1.54rem !important;
     font-weight: 650 !important;
     letter-spacing: -0.018em !important;
   }
@@ -1699,6 +1703,166 @@
   }
 }
 
+/* Thunderbird loads this summary in a separate content browser when several
+ * messages or a collapsed thread are selected. Limit the layout to screens. */
+@-moz-document url("chrome://messenger/content/multimessageview.xhtml") {
+  @media screen {
+    body {
+      font-size: 1rem !important;
+      background: var(--lb-content-elevated) !important;
+    }
+
+    #headingWrapper {
+      padding: 3px 12px !important;
+      gap: 8px !important;
+      background: var(--lb-content) !important;
+      border: 0 !important;
+      box-shadow: inset 0 -1px var(--lb-control-border) !important;
+      color: var(--lb-label) !important;
+    }
+
+    #heading {
+      font-size: 1.08rem !important;
+      font-weight: 650 !important;
+      overflow-wrap: anywhere;
+    }
+
+    #summarySubtitle,
+    #footer,
+    #messageList .item-header > :is(.author, .date) {
+      font-size: max(11px, 0.925rem) !important;
+      font-variant-numeric: tabular-nums;
+      color: var(--lb-secondary-label) !important;
+      white-space: normal !important;
+    }
+
+    #header-view-toolbox {
+      max-inline-size: 100%;
+    }
+
+    #header-view-toolbar {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 0 !important;
+      padding: 2px !important;
+      border: 1px solid var(--lb-control-border) !important;
+      border-radius: 17px !important;
+      background: var(--lb-control-fill) !important;
+      box-shadow: var(--lb-control-shadow) !important;
+    }
+
+    #header-view-toolbar > :is(toolbarbutton, button) {
+      box-sizing: border-box !important;
+      min-block-size: 28px !important;
+      margin: 0 !important;
+      padding: 0 9px !important;
+      border: 0 !important;
+      border-radius: var(--lb-radius-pill) !important;
+      color: var(--lb-label) !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      transition: var(--lb-control-transition) !important;
+    }
+
+    #header-view-toolbar > :is(toolbarbutton, button):hover {
+      background-color: var(--lb-hover) !important;
+    }
+
+    #header-view-toolbar > :is(toolbarbutton, button):active {
+      background-color: var(--lb-control-fill-active) !important;
+      transform: var(--lb-reduced-transform, scale(0.97)) !important;
+    }
+
+    #header-view-toolbar > :is(toolbarbutton, button):focus-visible {
+      outline: 2px solid var(--lb-focus-ring) !important;
+      outline-offset: -1px !important;
+    }
+
+    #header-view-toolbar #starMessageButton {
+      display: grid !important;
+      place-items: center !important;
+      inline-size: 28px !important;
+      padding: 0 !important;
+    }
+
+    #header-view-toolbar #hdrTrashButton:hover {
+      color: var(--color-text-critical) !important;
+    }
+
+    @media (max-width: 460px) {
+      #header-view-toolbar > toolbarbutton {
+        padding-inline: 5px !important;
+      }
+
+      #header-view-toolbar .toolbarbutton-text {
+        display: none !important;
+      }
+    }
+
+    #messageList {
+      --layout-color-2: var(--lb-secondary-label);
+    }
+
+    #messageList > li {
+      border-color: var(--lb-control-border) !important;
+      overflow-wrap: anywhere;
+    }
+
+    /* Center markers on the first line. Thunderbird places the star on
+     * top of the unread dot when both states apply to a conversation. */
+    #messageList .star,
+    #messageList > li.unread::before {
+      inset-block-start: calc(0.7rem - 2px) !important;
+    }
+
+    #messageList > li.unread::before {
+      inset-inline-start: -7px !important;
+      fill: var(--lb-accent) !important;
+      stroke: var(--lb-accent) !important;
+    }
+
+    #messageList > li.starred.unread::before {
+      inset-block-start: calc(0.7rem + 15px) !important;
+    }
+
+    #messageList .item-header {
+      flex-wrap: wrap !important;
+      font-size: 1rem !important;
+      letter-spacing: normal !important;
+    }
+
+    #messageList .item-header > :is(.author, .date) {
+      flex-shrink: 0;
+      max-inline-size: 100%;
+    }
+
+    #messageList .left-block {
+      min-inline-size: 0;
+      flex: 1 1 15em !important;
+    }
+
+    #messageList button.subject {
+      min-height: 0 !important;
+      border-radius: 3px !important;
+      transform: none !important;
+      overflow-wrap: anywhere;
+    }
+
+    #messageList .tags {
+      flex-wrap: wrap !important;
+      min-inline-size: 0;
+    }
+
+    #messageList :is(.tag, .count) {
+      white-space: normal !important;
+    }
+
+    #footer .info {
+      color: inherit !important;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   @-moz-document url-prefix("about:preferences"),
                  url-prefix("about:accountsettings"),
@@ -1707,6 +1871,7 @@
                  url-prefix("about:addons"),
                  url-prefix("about:addressbook"),
                  url-prefix("about:calendar"),
+                 url("chrome://messenger/content/multimessageview.xhtml"),
                  url-prefix("chrome://messenger/content/preferences"),
                  url-prefix("chrome://messenger/content/about-support") {
     :root {
@@ -1732,6 +1897,7 @@
                  url-prefix("about:addons"),
                  url-prefix("about:addressbook"),
                  url-prefix("about:calendar"),
+                 url("chrome://messenger/content/multimessageview.xhtml"),
                  url-prefix("chrome://messenger/content/preferences"),
                  url-prefix("chrome://messenger/content/about-support") {
     :root {
@@ -1761,6 +1927,7 @@
                  url-prefix("about:addons"),
                  url-prefix("about:addressbook"),
                  url-prefix("about:calendar"),
+                 url("chrome://messenger/content/multimessageview.xhtml"),
                  url-prefix("chrome://messenger/content/preferences"),
                  url-prefix("chrome://messenger/content/about-support") {
     :root {
@@ -1782,6 +1949,7 @@
                  url-prefix("about:addons"),
                  url-prefix("about:addressbook"),
                  url-prefix("about:calendar"),
+                 url("chrome://messenger/content/multimessageview.xhtml"),
                  url-prefix("chrome://messenger/content/preferences"),
                  url-prefix("chrome://messenger/content/about-support") {
     :root {
