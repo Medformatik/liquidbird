@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib.util
-import json
 import os
 import shutil
 import subprocess
@@ -40,21 +39,8 @@ class SplitButtonIntegrationTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         demo.prepare(cls.profile, date(2026, 7, 28))
         port = demo.reserve_loopback_port()
-        environment = dict(os.environ)
-        environment["MOZ_MARIONETTE"] = "1"
-        environment["MOZ_MARIONETTE_PREF_STATE_ACROSS_RESTARTS"] = json.dumps(
-            {"port": port}
-        )
-        cls.process = subprocess.Popen(
-            demo.thunderbird_command(
-                THUNDERBIRD,
-                cls.profile,
-                "mail",
-                marionette=True,
-            ),
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            env=environment,
+        cls.process = demo.start_automated_thunderbird(
+            THUNDERBIRD, cls.profile, "mail", port
         )
         try:
             cls.client = demo.MarionetteClient(port, 40)
