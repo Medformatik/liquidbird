@@ -2,7 +2,7 @@
 
 LiquidBird includes a deterministic, isolated Thunderbird fixture for taking
 screenshots without opening a personal profile. It creates fictional mail,
-contacts, and calendar events, installs the current working-tree theme, and
+contacts, calendar events and tasks, installs the bundled or working-tree theme, and
 forces Thunderbird to start offline.
 
 The generated profile and screenshots live below `.demo/`, which is ignored by
@@ -120,9 +120,10 @@ LIQUIDBIRD_UI_TESTS=1 python3 -m unittest discover -s tests -v
 ```
 
 These tests use the same local automation in temporary offline profiles. They
-check search prompts, filter icons, card heights, table headers, larger type,
-long subjects, narrow reading panes, selection summaries, tabs, split buttons
-and accessibility preferences. They do not change the Mac's
+check search prompts, filter icons, card heights and unread dots, table headers,
+larger type, long subjects, narrow reading panes, selection summaries, tabs,
+compose spacing, task columns, split buttons and accessibility preferences.
+They do not change the Mac's
 system appearance. Without the environment variable, the suite skips these
 window-based tests and runs the fixture checks.
 
@@ -134,10 +135,10 @@ The profile contains:
 - Inbox, Sent, Drafts, Archives, Trash, Junk, and nested project folders;
 - realistic read, unread, flagged, attachment, plain-text, HTML, and emoji mail;
 - seven fictional contacts in a native Thunderbird SQLite address book;
-- six fictional events in a local ICS calendar;
+- six fictional events and three open tasks in a local ICS calendar;
 - a preselected Inbox and expanded folder tree;
 - local indexing of synthetic mail so the global search field is visible;
-- the current repository copies of LiquidBird CSS and icons.
+- LiquidBird CSS and icons from the checkout or the extracted release ZIP.
 
 The chosen base date defaults to the day the profile is generated. A fixed date
 can be supplied for reproducible visual comparisons:

@@ -7,8 +7,11 @@ import json
 import mailbox
 import shutil
 import sqlite3
+import subprocess
 import sys
+import tempfile
 import unittest
+import zipfile
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
@@ -68,6 +71,8 @@ class DemoProfileTest(unittest.TestCase):
 
         calendar = (self.profile / "liquidbird-demo.ics").read_text(encoding="utf-8")
         self.assertEqual(6, calendar.count("BEGIN:VEVENT"))
+        self.assertEqual(3, calendar.count("BEGIN:VTODO"))
+        self.assertEqual(summary["tasks"], calendar.count("END:VTODO"))
         self.assertIn("DTSTART;VALUE=DATE:20260729", calendar)
 
     def test_privacy_and_offline_guards(self) -> None:
@@ -109,6 +114,25 @@ class DemoProfileTest(unittest.TestCase):
             {path.name for path in (ROOT / "Icons").glob("*.svg")},
             {path.name for path in (chrome / "Icons").glob("*.svg")},
         )
+
+    def test_release_demo_prepares_a_clean_profile_from_the_zip(self) -> None:
+        with tempfile.TemporaryDirectory() as output:
+            release = Path(output)
+            subprocess.run(
+                [sys.executable, ROOT / "scripts/package_release.py", "--output", release],
+                check=True, stdout=subprocess.DEVNULL,
+            )
+            with zipfile.ZipFile(next(release.glob("LiquidBird-*.zip"))) as archive:
+                self.assertNotIn("chrome/custom.css", archive.namelist())
+                archive.extractall(release)
+            subprocess.run(
+                [sys.executable, "scripts/demo.py", "prepare"], cwd=release,
+                check=True, stdout=subprocess.DEVNULL,
+            )
+            chrome = release / ".demo/profile/chrome"
+            for name in ("liquidbird.css", "liquidbird-content.css", "userChrome.css",
+                         "userContent.css", "custom.css", "Icons/inbox.svg"):
+                self.assertEqual((ROOT / name).read_bytes(), (chrome / name).read_bytes())
 
     def test_mail_capture_enables_local_system_automation(self) -> None:
         with patch.object(demo.subprocess, "Popen") as launch:
