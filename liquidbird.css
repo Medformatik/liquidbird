@@ -12,12 +12,16 @@
 :root {
   color-scheme: light dark !important;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
-  font-size: 13px !important;
+  /* Thunderbird writes the user's UI size directly on the document root. */
+  &:not([style*="font-size:"]) {
+    font-size: 13px !important;
+  }
   line-height: 1.35 !important;
   font-optical-sizing: auto;
 
   --lb-accent: AccentColor;
   --lb-accent-text: AccentColorText;
+  --lb-accent-label: color-mix(in srgb, var(--lb-accent) 48%, CanvasText);
   --lb-label: CanvasText;
   --lb-secondary-label: color-mix(in srgb, CanvasText 72%, transparent);
   --lb-tertiary-label: color-mix(in srgb, CanvasText 54%, transparent);
@@ -26,6 +30,7 @@
   --lb-strong-separator: color-mix(in srgb, CanvasText 30%, transparent);
   --lb-content: light-dark(rgb(246 246 247), rgb(29 29 31));
   --lb-mail-list-background: light-dark(rgb(255 255 255), rgb(29 29 31));
+  --lb-table-stripe: color-mix(in srgb, CanvasText 3.5%, transparent);
   --lb-content-elevated: light-dark(rgb(255 255 255), rgb(44 44 46));
   --lb-surface: light-dark(rgb(255 255 255 / 0.78), rgb(54 54 57 / 0.74));
   --lb-surface-solid: light-dark(rgb(255 255 255), rgb(48 48 50));
@@ -544,12 +549,16 @@ unified-toolbar {
   background: var(--lb-hover) !important;
 }
 
-#folderTree li.selected > .container,
-#folderTree li.selected.current > .container {
-  border-color: var(--lb-control-border) !important;
-  background: var(--lb-control-fill) !important;
+/* Keep the current mailbox visible while reading or using the filters. */
+#folderTree li.selected > .container {
+  background: var(--lb-selection-inactive) !important;
   color: var(--lb-label) !important;
-  box-shadow: inset 0 1px var(--lb-control-highlight) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#folderTree li.selected > .container > .name {
+  font-weight: 600 !important;
 }
 
 #folderTree li.selected.current > .container::before {
@@ -565,7 +574,7 @@ unified-toolbar {
 
 /* Thunderbird colors folders containing newly arrived messages blue. That
  * status color must yield to the foreground color of an active blue row. */
-:root:not(:-moz-window-inactive) #folderTree:focus-within li.selected > .container > :is(.name, .folder-size) {
+:root:not(:-moz-window-inactive) #folderTree:focus-within li.selected > .container :is(.name, .folder-size, .twisty-icon, .status-icon) {
   color: var(--lb-accent-text) !important;
 }
 
@@ -645,21 +654,21 @@ unified-toolbar {
 #folderTree .unread > .container > .unread-count {
   display: inline-flex !important;
   min-width: 20px !important;
-  height: 18px !important;
+  height: max(18px, 1.25rem) !important;
   align-items: center !important;
   justify-content: center !important;
   padding: 0 6px !important;
   border-radius: var(--lb-radius-pill) !important;
   background: var(--lb-accent) !important;
   color: var(--lb-accent-text) !important;
-  font-size: max(11px, 0.76rem) !important;
+  font-size: max(11px, 0.85rem) !important;
   font-weight: 650 !important;
   font-variant-numeric: tabular-nums !important;
 }
 
 :root:not(:-moz-window-inactive) #folderTree:focus-within li.selected > .container > .unread-count {
-  background: color-mix(in srgb, var(--lb-accent-text) 22%, transparent) !important;
-  color: var(--lb-accent-text) !important;
+  background: var(--lb-accent-text) !important;
+  color: var(--lb-accent) !important;
 }
 
 /* ========================================================================== */
@@ -676,11 +685,10 @@ unified-toolbar {
   position: relative !important;
   z-index: 1 !important;
   box-sizing: border-box !important;
-  height: var(--lb-pane-header-height) !important;
-  block-size: var(--lb-pane-header-height) !important;
+  block-size: auto !important;
   min-height: var(--lb-pane-header-height) !important;
   min-block-size: var(--lb-pane-header-height) !important;
-  max-block-size: var(--lb-pane-header-height) !important;
+  max-block-size: none !important;
   padding-block: var(--lb-pane-header-padding-block) !important;
   padding-inline: 9px !important;
   border: 0 !important;
@@ -780,7 +788,7 @@ unified-toolbar {
 /* The titlebar, pane header, and quick filter read as one material surface.
  * Keep the scroll edge only on the outermost visible toolbar row. */
 #quickFilterBarContainer {
-  --lb-quick-filter-control-height: 28px;
+  --lb-quick-filter-control-height: max(28px, calc(1.2rem + 12px));
   align-items: center !important;
   padding: 0 !important;
   background: transparent !important;
@@ -918,6 +926,41 @@ tree-view:not(#threadTree) {
   box-shadow: 0 -6px 0 var(--layout-background-1, var(--lb-mail-list-background)) !important;
 }
 
+/* Differentiate the sorted column without replacing its native arrow,
+ * resizing handle, or the column picker at the trailing edge. */
+#threadTree thead th {
+  background-color: color-mix(in srgb, var(--lb-mail-list-background) 96%, CanvasText) !important;
+  box-shadow: inset 0 -1px var(--lb-control-border) !important;
+}
+
+#threadTree thead th > .tree-table-cell > button {
+  color: var(--lb-secondary-label) !important;
+  font-size: max(11px, 0.925rem) !important;
+  font-weight: 500 !important;
+  border-radius: var(--lb-radius-field) !important;
+}
+
+#threadTree thead th:is([aria-sort="ascending"], [aria-sort="descending"]) button:first-child {
+  color: var(--lb-label) !important;
+  font-weight: 600 !important;
+}
+
+#threadTree thead th > .tree-table-cell > button:is(:hover, :focus-visible) {
+  color: var(--lb-label) !important;
+}
+
+#threadTree thead th > .tree-table-cell > button:hover {
+  background-color: var(--lb-hover) !important;
+}
+
+#threadTree thead button:focus-visible {
+  outline-offset: -2px !important;
+}
+
+#threadTree thead [is="pane-splitter"]:not(:hover, .splitter-resizing) {
+  border-inline-end-color: var(--lb-control-border) !important;
+}
+
 /* Thunderbird positions virtual rows using a density- and line-count-specific
  * height. Keep its block geometry and the intrinsic minimums of icon buttons. */
 #threadTree tbody :is(button, .button) {
@@ -926,6 +969,25 @@ tree-view:not(#threadTree) {
 
 #threadTree tr {
   border-color: var(--lb-separator) !important;
+}
+
+/* A recycled row can change its sibling position while scrolling. Use the
+ * absolute index at the end of its ID to keep the bands stationary. */
+@container threadPane (min-width: 760px) {
+  #threadTree .table-layout:is([id$="1"], [id$="3"], [id$="5"], [id$="7"], [id$="9"]):not(
+    .selected, :hover, [data-properties~="tagged"], [data-properties~="dummy"]
+  ) {
+    background-color: var(--lb-table-stripe) !important;
+  }
+}
+
+#threadTree .table-layout {
+  --unread-indicator-fill: var(--lb-accent);
+  --unread-indicator-stroke: var(--lb-accent);
+}
+
+#threadTree .table-layout .datecol-column {
+  font-variant-numeric: tabular-nums;
 }
 
 #threadTree .table-layout:hover:not(.selected) {
@@ -947,8 +1009,19 @@ tree-view:not(#threadTree) {
 }
 
 :root:not(:-moz-window-inactive) #threadTree:focus-within .table-layout.selected {
+  --unread-indicator-fill: var(--lb-accent-text);
+  --unread-indicator-stroke: var(--lb-accent-text);
   background-color: var(--lb-accent) !important;
   color: var(--lb-accent-text) !important;
+
+  & :is(.tree-button-unread, .tree-button-flag, .tree-button-spam:not(:hover)) {
+    color: var(--lb-accent-text) !important;
+  }
+
+  & .attachmentcol-column img {
+    color: var(--lb-accent-text) !important;
+    opacity: 1 !important;
+  }
 }
 
 /* Paint each card once, leaving the gutters clear even for multi-selection. */
@@ -993,7 +1066,7 @@ tree-view:not(#threadTree) {
 #threadTree .sender {
   margin: 0 !important;
   color: var(--lb-label) !important;
-  font-size: 13px !important;
+  font-size: 1rem !important;
   font-weight: 500 !important;
   letter-spacing: 0 !important;
 }
@@ -1005,13 +1078,13 @@ tree-view:not(#threadTree) {
 
 #threadTree .card-layout :is(.thread-card-subject-container, .subject) {
   color: var(--lb-secondary-label) !important;
-  font-size: 12px !important;
+  font-size: max(11px, 0.925rem) !important;
   line-height: 1.3 !important;
 }
 
 #threadTree .snippet {
   color: var(--lb-tertiary-label) !important;
-  font-size: 11px !important;
+  font-size: max(11px, 0.85rem) !important;
   line-height: 1.35 !important;
 }
 
@@ -1019,7 +1092,7 @@ tree-view:not(#threadTree) {
 #threadTree .date {
   color: var(--lb-secondary-label) !important;
   opacity: 1 !important;
-  font-size: 11px !important;
+  font-size: max(11px, 0.85rem) !important;
   font-variant-numeric: tabular-nums !important;
 }
 
@@ -1038,7 +1111,8 @@ tree-view:not(#threadTree) {
 }
 
 #threadTree .read-status {
-  margin-block-start: 6px !important;
+  /* Center the 7px indicator on the sender’s 1.5rem line. */
+  margin-block-start: calc(0.75rem - 3.5px) !important;
 }
 
 #threadTree :is(.state, .attachment-icon, .tree-button-more, .thread-card-button) {
@@ -1071,7 +1145,59 @@ tree-view:not(#threadTree) {
   opacity: 0.72 !important;
 }
 
-.list-header-title,
+/* Keep the mailbox name distinct from the localized message counts. */
+#threadPaneHeaderBar .list-header-bar-container-start {
+  align-items: baseline !important;
+  gap: 8px !important;
+  min-inline-size: 0 !important;
+}
+
+#threadPaneFolderName {
+  color: var(--lb-label) !important;
+  font-size: 1.08rem !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em !important;
+}
+
+#threadPaneFolderCountContainer {
+  display: flex;
+  column-gap: 8px;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#threadPaneFolderCountContainer .thread-pane-count-info {
+  padding-inline-start: 0 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: max(11px, 0.925rem) !important;
+  color: var(--lb-secondary-label) !important;
+}
+
+#threadPaneFolderCountContainer #threadPaneSelectedCount {
+  font-weight: 600 !important;
+  color: var(--lb-accent-label) !important;
+}
+
+/* At larger UI sizes, give both counts their own line before the
+ * three labels start competing for space in a narrow vertical layout. */
+@container threadPane (max-width: 22em) {
+  #threadPaneHeaderBar .list-header-bar-container-start:has(#threadPaneSelectedCount:not([hidden])) {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0 !important;
+  }
+
+  #threadPaneFolderName,
+  #threadPaneFolderCountContainer {
+    max-inline-size: 100%;
+  }
+
+  #threadPaneFolderCountContainer {
+    flex-wrap: wrap;
+  }
+}
+
 .sort-header-details {
   color: var(--lb-secondary-label) !important;
   font-size: max(11px, 0.8rem) !important;
@@ -1105,25 +1231,35 @@ tree-view:not(#threadTree) {
 #expandedsubjectBox,
 #expandedsubjectLabel {
   color: var(--lb-label) !important;
-  font-size: 17px !important;
+  font-size: 1.15rem !important;
   line-height: 1.22 !important;
   font-weight: 600 !important;
   letter-spacing: -0.018em !important;
 }
 
-/* Keep the subject typographically stable when an emoji fallback font is used. */
+/* Keep Thunderbird’s scrollable three-line limit for long subjects. */
 #expandedsubjectRow {
   min-inline-size: 0 !important;
 }
 
 #expandedsubjectBox {
-  display: block !important;
   flex: 1 1 0 !important;
   min-inline-size: 0 !important;
-  overflow: hidden !important;
-  white-space: nowrap !important;
-  text-overflow: ellipsis !important;
-  -webkit-line-clamp: unset !important;
+  overflow-wrap: anywhere !important;
+}
+
+#messageHeader.message-header-large-subject #expandedsubjectBox {
+  font-size: 1.3rem !important;
+}
+
+#messageHeader :is(.recipient-multi-line-address, #dateLabel) {
+  color: var(--lb-secondary-label) !important;
+  opacity: 1 !important;
+  font-size: max(11px, 0.925rem) !important;
+}
+
+#messageHeader #dateLabel {
+  font-variant-numeric: tabular-nums;
 }
 
 .message-header-label,
@@ -1133,7 +1269,7 @@ tree-view:not(#threadTree) {
   align-self: center !important;
   color: var(--lb-secondary-label) !important;
   opacity: 1 !important;
-  font-size: 11px !important;
+  font-size: max(11px, 0.85rem) !important;
   font-weight: 600 !important;
 }
 
@@ -1142,15 +1278,15 @@ tree-view:not(#threadTree) {
   height: var(--recipient-avatar-size, 36px) !important;
   border: 1px solid var(--lb-separator) !important;
   border-radius: 50% !important;
-  background: var(--lb-selection-strong) !important;
-  color: var(--lb-accent) !important;
-  font-size: 14px !important;
+  background: var(--lb-selection) !important;
+  color: var(--lb-accent-label) !important;
+  font-size: min(1.08rem, var(--recipient-avatar-size) * 0.7) !important;
   font-weight: 600 !important;
 }
 
 .recipient-multi-line-name {
   color: var(--lb-label) !important;
-  font-size: 13px !important;
+  font-size: 1rem !important;
   font-weight: 600 !important;
 }
 
@@ -1164,7 +1300,7 @@ tree-view:not(#threadTree) {
 
 .recipient-address-book-button.in-address-book {
   mask-image: url("Icons/contact.svg") !important;
-  background-color: var(--lb-icon-selected) !important;
+  background-color: var(--lb-accent-label) !important;
 }
 
 .recipient-address-book-button:hover {
@@ -1377,7 +1513,7 @@ global-search-bar {
 :is(search-bar, global-search-bar) .kbd-container kbd {
   border: 0 !important;
   padding: 0 !important;
-  font-size: 11px !important;
+  font-size: max(11px, 0.85rem) !important;
   font-weight: 500 !important;
 }
 
@@ -1555,7 +1691,7 @@ calendar-month-day-box-item,
 #today-pane-header {
   margin: 0 !important;
   color: var(--lb-label) !important;
-  font-size: 13px !important;
+  font-size: 1rem !important;
   font-weight: 600 !important;
   letter-spacing: -0.006em !important;
 }
@@ -1607,22 +1743,35 @@ calendar-month-day-box-item,
   background: transparent !important;
 }
 
+/* Let the date wrap inside the pane before pushing the picker offscreen. */
+#mini-day-box,
+#mini-day-image,
+#mini-day-image > vbox {
+  min-inline-size: 0 !important;
+}
+
+#mini-day-image > vbox > hbox {
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 2px 5px !important;
+}
+
 #mini-day-image {
   box-sizing: border-box !important;
   min-height: 66px !important;
-  padding: 8px 7px 7px 9px !important;
+  padding: 8px 7px 8px 9px !important;
   border: 0 !important;
   background: color-mix(in srgb, var(--lb-control-fill) 52%, transparent) !important;
 }
 
 #dateContainer {
-  min-width: 48px !important;
-  margin-inline-end: 6px !important;
+  min-width: 39px !important;
+  margin-inline-end: 8px !important;
 }
 
 #datevalue-label {
   width: auto !important;
-  min-width: 44px !important;
+  min-width: 38px !important;
   margin: 0 !important;
   color: var(--lb-label) !important;
   font-family: inherit !important;
@@ -1634,12 +1783,13 @@ calendar-month-day-box-item,
 }
 
 #weekdayNameLabel {
+  flex: 1 0 auto !important;
   min-width: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
   color: var(--lb-label) !important;
   font-family: inherit !important;
-  font-size: 15px !important;
+  font-size: 1.15rem !important;
   line-height: 1.2 !important;
   font-weight: 650 !important;
   letter-spacing: -0.012em !important;
@@ -1650,15 +1800,14 @@ calendar-month-day-box-item,
   margin: 1px 0 0 !important;
   padding: 0 !important;
   color: var(--lb-secondary-label) !important;
-  font-size: 11px !important;
+  font-size: max(11px, 0.85rem) !important;
   font-variant-numeric: tabular-nums !important;
 }
 
-#currentWeek-label {
-  margin-inline-start: 5px !important;
-}
-
 #weekdayNameLabel + hbox {
+  align-items: center !important;
+  box-sizing: border-box !important;
+  max-height: 26px !important;
   padding: 1px !important;
   border: 1px solid var(--lb-control-border) !important;
   border-radius: var(--lb-radius-pill) !important;
@@ -1725,30 +1874,28 @@ calendar-month-day-box-item,
   min-height: 28px !important;
   margin: 0 !important;
   padding: 0 11px !important;
-  border: 0 !important;
+  border: 1px solid var(--lb-control-border) !important;
   border-radius: var(--lb-radius-pill) !important;
-  background: var(--lb-accent) !important;
-  color: var(--lb-accent-text) !important;
+  background: var(--lb-control-fill) !important;
+  color: var(--lb-label) !important;
   box-shadow: var(--lb-shadow-1) !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
 }
 
 #todaypane-new-event-button:not([disabled]):hover {
-  border: 0 !important;
-  background: color-mix(in srgb, var(--lb-accent) 86%, CanvasText) !important;
-  color: var(--lb-accent-text) !important;
-  box-shadow: var(--lb-shadow-1) !important;
+  background: var(--lb-control-fill-hover) !important;
 }
 
 #todaypane-new-event-button:not([disabled]):active {
-  background: color-mix(in srgb, var(--lb-accent) 72%, CanvasText) !important;
+  background: var(--lb-control-fill-pressed) !important;
   transform: var(--lb-reduced-transform, scale(0.97)) !important;
 }
 
 #todaypane-new-event-button > .toolbarbutton-icon {
   width: 14px !important;
   height: 14px !important;
-  margin: 0 5px 0 0 !important;
+  margin-inline: 0 5px !important;
+  color: var(--lb-icon-selected) !important;
 }
 
 #todaypane-new-event-button > .toolbarbutton-text {
@@ -1774,7 +1921,7 @@ calendar-month-day-box-item,
   border: 0 !important;
   background: transparent !important;
   color: var(--lb-secondary-label) !important;
-  font-size: 11px !important;
+  font-size: max(11px, 0.85rem) !important;
   line-height: 1.2 !important;
   font-weight: 650 !important;
   letter-spacing: 0.006em !important;
@@ -1807,12 +1954,14 @@ calendar-month-day-box-item,
 .agenda-listitem-all-day .agenda-listitem-details {
   margin: 2px 1px !important;
   padding: 4px 7px !important;
+  border-inline-start: 3px solid var(--item-backcolor) !important;
   border-radius: var(--lb-radius-small) !important;
-  box-shadow: inset 0 1px rgb(255 255 255 / 0.18) !important;
+  background: color-mix(in srgb, var(--item-backcolor) 14%, transparent) !important;
+  color: var(--lb-label) !important;
 }
 
 .agenda-listitem-all-day .agenda-listitem-details:hover {
-  filter: brightness(1.06) saturate(1.04) !important;
+  background: color-mix(in srgb, var(--item-backcolor) 23%, transparent) !important;
 }
 
 #agenda:not(:focus) .agenda-listitem.selected:not(.agenda-listitem-all-day) .agenda-listitem-details {
@@ -1822,11 +1971,7 @@ calendar-month-day-box-item,
 }
 
 #agenda:not(:focus) .agenda-listitem-all-day.selected .agenda-listitem-details {
-  background: var(--item-backcolor) !important;
-  color: var(--item-forecolor) !important;
-  box-shadow:
-    inset 0 1px rgb(255 255 255 / 0.18),
-    0 0 0 2px var(--lb-selection-inactive) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--item-backcolor) 32%, transparent) !important;
   opacity: 1 !important;
 }
 
@@ -1849,7 +1994,7 @@ calendar-month-day-box-item,
 .agenda-listitem-details-inner {
   min-width: 0 !important;
   color: inherit !important;
-  font-size: 12px !important;
+  font-size: max(11px, 0.925rem) !important;
   line-height: 1.28 !important;
 }
 
@@ -1866,7 +2011,7 @@ calendar-month-day-box-item,
 .agenda-listitem-relative {
   margin-inline-start: 4px !important;
   color: var(--lb-tertiary-label) !important;
-  font-size: 10px !important;
+  font-size: max(11px, 0.85rem) !important;
 }
 
 #agenda:focus .agenda-listitem.selected .agenda-listitem-relative {
@@ -1984,7 +2129,7 @@ calendar-month-day-box-item,
 #MsgHeadersToolbar :is(#identityLabel, .address-label-container label, #subjectLabel) {
   margin-block: 0 !important;
   color: var(--lb-secondary-label) !important;
-  font-size: 12px !important;
+  font-size: max(11px, 0.925rem) !important;
   font-weight: 500 !important;
 }
 
@@ -2925,6 +3070,7 @@ search-textbox {
 
 @media (prefers-contrast: more) {
   :root {
+    --lb-accent-label: CanvasText;
     --lb-secondary-label: color-mix(in srgb, CanvasText 86%, transparent);
     --lb-tertiary-label: color-mix(in srgb, CanvasText 72%, transparent);
     --lb-separator: color-mix(in srgb, CanvasText 46%, transparent);
@@ -2944,6 +3090,7 @@ search-textbox {
   :root {
     --lb-accent: Highlight;
     --lb-accent-text: HighlightText;
+    --lb-accent-label: CanvasText;
     --lb-label: CanvasText;
     --lb-secondary-label: CanvasText;
     --lb-tertiary-label: CanvasText;
