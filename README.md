@@ -34,8 +34,8 @@ preference instead of baking one Mac configuration into the CSS.
 
 ## Compatibility
 
-The current development version has been tested with Thunderbird Beta 163.0
-on macOS 27.2.1. The published 0.1.0 release was tested with Beta 154.0.
+LiquidBird 0.1.1 was tested on macOS 27.2.1 with Thunderbird Beta 163.0
+and targeted checks on Thunderbird 154.0 and 155.0.
 macOS is the supported platform. Other Thunderbird builds, Linux and Windows
 are best effort. Native AppKit materials are specific to macOS.
 
@@ -63,7 +63,7 @@ The release ZIP contains a ready-to-copy `chrome` directory.
    the copy something such as `chrome.backup-2026-07-25`. Keep that backup
    outside the active `chrome` directory.
 5. Copy `liquidbird.css`, `liquidbird-content.css`, and the complete `Icons`
-   directory from the release into the profile's `chrome` directory.
+   directory from the ZIP's `chrome` folder into the profile's `chrome` directory.
 6. Configure the two loader files without overwriting existing customizations:
 
 ### `userChrome.css`
