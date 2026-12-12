@@ -33,10 +33,10 @@ preference instead of baking one Mac configuration into the CSS.
 
 ## Compatibility
 
-LiquidBird 0.1.0 has been manually exercised with Thunderbird Beta 154.0
-(build 15426.7.21) on macOS 27. macOS is the supported platform. Other
-Thunderbird versions, Linux, and Windows are currently unverified and are
-best-effort only; non-macOS platforms cannot use native AppKit materials.
+The current development version has been tested with Thunderbird Beta 163.0
+on macOS 27.2.1. The published 0.1.0 release was tested with Beta 154.0.
+macOS is the supported platform. Other Thunderbird builds, Linux and Windows
+are best effort. Native AppKit materials are specific to macOS.
 
 Thunderbird can rename its internal selectors in any update. Consult the
 [tested configuration matrix](docs/COMPATIBILITY.md) and
@@ -162,6 +162,13 @@ Run the repository checks before contributing:
 ```sh
 python3 scripts/check.py
 python3 -m unittest discover -s tests
+```
+
+On a Mac with Thunderbird Beta installed, run the rendered UI tests in
+disposable offline profiles. The tests open real Thunderbird windows.
+
+```sh
+LIQUIDBIRD_UI_TESTS=1 python3 -m unittest discover -s tests
 ```
 
 Build the deterministic release archive using the version in `VERSION`:

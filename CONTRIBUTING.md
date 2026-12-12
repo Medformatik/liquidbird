@@ -42,8 +42,11 @@ tested configuration in the pull request.
 
 Explain the visible problem, the selector or component changed, and why the
 new rule is narrowly scoped. Include before-and-after screenshots for visual
-changes. Do not include a Thunderbird profile, mailbox data, `.DS_Store`, or
-generated `dist/` archives in a pull request.
+changes. Use the same window size and state for each pair, as in the
+[Quick Filter](docs/screenshots/beta-163/quick-filter.png) and
+[narrow reader](docs/screenshots/beta-163/narrow-reader.png) examples
+(before above, after below). Do not include a Thunderbird profile, mailbox
+data, `.DS_Store`, or generated `dist/` archives in a pull request.
 
 By contributing, you agree that your contribution is licensed under the
 project's [MIT License](LICENSE).

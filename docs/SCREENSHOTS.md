@@ -106,11 +106,24 @@ Window placement and the 1440 by 960 point capture region are fixed in the
 script so repeated images line up. `--settle-seconds` can be increased on a
 slower machine.
 
-For Mail captures, the runner briefly enables Thunderbird's built-in
-Marionette service on an available loopback-only port and selects the first
-synthetic Inbox message after the database view is ready. The connection is
-closed before capture completes and the isolated Thunderbird process is then
-terminated.
+The runner enables Thunderbird's built-in Marionette service on an available
+loopback port in the generated profile. On Beta 163 it also sets
+`MOZ_REMOTE_ALLOW_SYSTEM_ACCESS` for that process so it can inspect the
+application interface. The mail capture selects the first synthetic Inbox
+message after the database view is ready. The runner closes the connection
+and quits the isolated app unless you pass `--keep-open`.
+
+## Rendered UI tests
+
+```sh
+LIQUIDBIRD_UI_TESTS=1 python3 -m unittest discover -s tests -v
+```
+
+These tests use the same local automation in temporary offline profiles. They
+check search prompts, filter icons, card heights, narrow reading panes, tabs,
+split buttons and accessibility preferences. They do not change the Mac's
+system appearance. Without the environment variable, the suite skips these
+window-based tests and runs the fixture checks.
 
 ## Fixture contents
 
@@ -122,6 +135,7 @@ The profile contains:
 - seven fictional contacts in a native Thunderbird SQLite address book;
 - six fictional events in a local ICS calendar;
 - a preselected Inbox and expanded folder tree;
+- local indexing of synthetic mail so the global search field is visible;
 - the current repository copies of LiquidBird CSS and icons.
 
 The chosen base date defaults to the day the profile is generated. A fixed date
