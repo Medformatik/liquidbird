@@ -44,6 +44,8 @@
   --lb-toggle-fill: light-dark(rgb(255 255 255), rgb(255 255 255 / 0.22));
   --lb-toggle-label: light-dark(rgb(28 28 30), rgb(255 255 255 / 0.94));
   --lb-hover: color-mix(in srgb, CanvasText 8%, transparent);
+  --lb-resting-fill: light-dark(color-mix(in srgb, CanvasText 5%, transparent), transparent);
+  --lb-resting-edge: light-dark(color-mix(in srgb, CanvasText 11%, transparent), transparent);
   --lb-pressed: color-mix(in srgb, CanvasText 14%, transparent);
   --lb-selection: color-mix(in srgb, AccentColor 20%, transparent);
   --lb-selection-strong: color-mix(in srgb, AccentColor 32%, transparent);
@@ -173,7 +175,9 @@
   }
 }
 
-splitter,
+/* Tree column grips overlap adjacent cells with negative margins. Narrowing
+ * them like pane dividers pushes the final column outside its viewport. */
+splitter:not(.tree-splitter),
 .splitter,
 #folderPaneSplitter,
 #threadPaneSplitter {
@@ -183,7 +187,7 @@ splitter,
   background: var(--lb-separator) !important;
 }
 
-splitter:hover,
+splitter:not(.tree-splitter):hover,
 .splitter:hover {
   background: color-mix(in srgb, var(--lb-accent) 65%, transparent) !important;
 }
@@ -269,6 +273,11 @@ unified-toolbar {
   border-radius: var(--lb-radius-pill) !important;
   overflow: hidden !important;
   transition: var(--lb-reduced-transition, background-color 140ms ease, transform 90ms ease-out) !important;
+}
+
+.tabmail-tab:not([selected]) .tab-background {
+  border-radius: var(--lb-radius-pill) !important;
+  background: var(--lb-resting-fill) !important;
 }
 
 .tabmail-tab:hover:not([selected]) .tab-background {
@@ -553,7 +562,7 @@ unified-toolbar {
 #folderTree li.selected > .container {
   background: var(--lb-selection-inactive) !important;
   color: var(--lb-label) !important;
-  border-color: transparent !important;
+  border-color: var(--lb-resting-edge) !important;
   box-shadow: none !important;
 }
 
@@ -710,8 +719,8 @@ unified-toolbar {
   max-height: var(--lb-pane-header-segment-size) !important;
   padding: 0 !important;
   border-radius: var(--lb-radius-circle) !important;
-  border: 0 !important;
-  background: transparent !important;
+  border: 2px solid transparent !important;
+  background: var(--lb-resting-fill) padding-box !important;
   background-image: none !important;
   color: var(--lb-icon-secondary) !important;
   box-shadow: none !important;
@@ -1028,7 +1037,7 @@ tree-view:not(#threadTree) {
 #threadTree .card-layout .card-container {
   margin-inline: 4px !important;
   padding-inline: 7px !important;
-  border: 1px solid transparent !important;
+  border: 1px solid var(--lb-resting-edge) !important;
   border-radius: var(--lb-radius-rectangle) !important;
   background-color: transparent !important;
   box-shadow: none !important;
@@ -1058,8 +1067,8 @@ tree-view:not(#threadTree) {
     opacity: 1 !important;
   }
 
-  & .card-container .read-status {
-    background-color: var(--lb-accent-text) !important;
+  &[data-properties~="unread"] {
+    --lb-card-dot: var(--lb-accent-text);
   }
 }
 
@@ -1096,12 +1105,18 @@ tree-view:not(#threadTree) {
   font-variant-numeric: tabular-nums !important;
 }
 
+/* Thunderbird 154 keeps the indicator visible on read cards. Keep its
+ * space for alignment, but only give unread messages a fill. */
+#threadTree .card-layout[data-properties~="unread"] {
+  --lb-card-dot: var(--lb-accent);
+}
+
 #threadTree[rows="thread-card"] .card-layout td .card-container .read-status {
   width: 7px !important;
   height: 7px !important;
   border: 0 !important;
   border-radius: 50% !important;
-  background: var(--lb-accent) !important;
+  background: var(--lb-card-dot, transparent) !important;
   fill: transparent !important;
   stroke: transparent !important;
 }
@@ -1586,7 +1601,6 @@ input[type="search"]:focus {
 #addressBookDetailsPane,
 #calendarDisplayDeck,
 #calendar-view-box,
-#task-tree,
 #chatPanel,
 #conversationsDeck {
   background: var(--lb-content) !important;
@@ -1628,26 +1642,30 @@ input[type="search"]:focus {
   border-top: 0 !important;
 }
 
+/* Both task lists use native XUL trees. Inset the columns and rows as a
+ * unit so the title, dates and completion checkboxes stay aligned. */
+#calendar-task-tree,
+#unifinder-todo-tree {
+  padding-inline: 6px !important;
+}
+
 #cards tr,
-#task-tree tr,
 .calendar-event-box-container,
 .conversation-list-item {
   border-radius: var(--lb-radius-small) !important;
 }
 
 #cards tr:hover,
-#task-tree tr:hover,
 .conversation-list-item:hover {
   background: var(--lb-hover) !important;
 }
 
 #cards tr.selected,
-#task-tree tr.selected,
 .conversation-list-item[selected="true"] {
   background: var(--lb-selection-inactive) !important;
 }
 
-:is(#cards, #task-tree, .conv-list):focus-within :is(tr.selected, .conversation-list-item[selected="true"]) {
+:is(#cards, .conv-list):focus-within :is(tr.selected, .conversation-list-item[selected="true"]) {
   background: var(--lb-accent) !important;
   color: var(--lb-accent-text) !important;
 }
@@ -2095,6 +2113,12 @@ calendar-month-day-box-item,
   background: var(--lb-surface) !important;
   box-shadow: var(--lb-scroll-edge) !important;
   backdrop-filter: blur(24px) saturate(150%) !important;
+}
+
+/* macOS offsets the toolbar by the height of the title bar. Preserve
+ * that margin/padding pair and add the gap to the title row instead. */
+#compose-toolbox > #titlebar {
+  margin-block-end: 5px !important;
 }
 
 #composeToolbar2 {
@@ -3070,6 +3094,8 @@ search-textbox {
 
 @media (prefers-contrast: more) {
   :root {
+    --lb-resting-edge: var(--lb-separator);
+    --lb-resting-fill: color-mix(in srgb, CanvasText 10%, transparent);
     --lb-accent-label: CanvasText;
     --lb-secondary-label: color-mix(in srgb, CanvasText 86%, transparent);
     --lb-tertiary-label: color-mix(in srgb, CanvasText 72%, transparent);
