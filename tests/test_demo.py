@@ -11,6 +11,7 @@ import sys
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,15 +107,24 @@ class DemoProfileTest(unittest.TestCase):
         )
 
     def test_mail_capture_enables_local_system_automation(self) -> None:
-        command = demo.thunderbird_command(
-            Path("/Applications/Thunderbird Beta.app/Contents/MacOS/thunderbird"),
-            self.profile,
-            "mail",
-            marionette=True,
+        with patch.object(demo.subprocess, "Popen") as launch:
+            demo.start_automated_thunderbird(demo.DEFAULT_THUNDERBIRD, self.profile, "mail", 2831)
+        command = launch.call_args.args[0]
+        env = launch.call_args.kwargs["env"]
+        self.assertEqual("1", env["MOZ_REMOTE_ALLOW_SYSTEM_ACCESS"])
+        self.assertEqual(
+            {"marionette.port": 2831},
+            json.loads(env["MOZ_MARIONETTE_PREF_STATE_ACROSS_RESTARTS"]),
         )
         self.assertIn("--marionette", command)
         self.assertIn("--remote-allow-system-access", command)
         self.assertIn("--no-remote", command)
+
+    def test_automation_refuses_an_unmarked_profile(self) -> None:
+        with patch.object(demo.subprocess, "Popen") as launch:
+            with self.assertRaises(SystemExit):
+                demo.start_automated_thunderbird(demo.DEFAULT_THUNDERBIRD, ROOT, "mail", 2828)
+        launch.assert_not_called()
 
     def test_reset_refuses_unmarked_directory(self) -> None:
         unmarked = ROOT / ".demo" / "unmarked-test"
