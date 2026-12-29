@@ -581,6 +581,26 @@ unified-toolbar {
   box-shadow: none !important;
 }
 
+/* While messages or folders are dragged, Thunderbird marks the folder under the
+ * pointer with li.drop-target. Show it like the focused selection, plus a soft
+ * ring, so the destination is clear; the dragged-from selection is inactive
+ * (grey) while the drag starts in the message list. Folder icons use the
+ * accent color and would vanish on the accent fill, so they follow the text. */
+#folderTree li.drop-target > .container {
+  border-color: transparent !important;
+  background: var(--lb-accent) !important;
+  color: var(--lb-accent-text) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lb-accent) 45%, transparent) !important;
+}
+
+#folderTree li.drop-target > .container :is(.name, .folder-size, .twisty-icon, .status-icon, .unread-count) {
+  color: var(--lb-accent-text) !important;
+}
+
+#folderTree li.drop-target > .container > .name {
+  font-weight: 600 !important;
+}
+
 /* Thunderbird colors folders containing newly arrived messages blue. That
  * status color must yield to the foreground color of an active blue row. */
 :root:not(:-moz-window-inactive) #folderTree:focus-within li.selected > .container :is(.name, .folder-size, .twisty-icon, .status-icon) {
@@ -643,6 +663,11 @@ unified-toolbar {
 #folderTree li:is(.selected, .current) > .container > .icon,
 #folderTree li[data-folder-type="inbox"].unread > .container > .icon {
   color: var(--lb-icon-selected) !important;
+}
+
+#folderTree li.drop-target > .container > .icon,
+#folderTree li[data-folder-type="inbox"].unread.drop-target > .container > .icon {
+  color: var(--lb-icon-on-accent) !important;
 }
 
 :root:not(:-moz-window-inactive) #folderTree:focus-within li.selected > .container > .icon {
